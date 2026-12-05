@@ -1,0 +1,229 @@
+# Day 21 — Bài lab nhóm: Gán nhãn DMS và kiểm tra chất lượng
+
+**Hình thức:** nhóm 4–6 người · **Hạn nộp:** 24 giờ sau buổi demo · **Nộp:** `submission.zip` qua kênh giảng viên cấp.
+
+## 1. Bạn sẽ làm gì
+
+Một hệ thống giám sát tài xế (DMS) cần dữ liệu có nhãn đáng tin: trạng thái mắt/miệng/đầu/hướng nhìn theo từng frame,
+các sự kiện `yawn`, `eyes_closed`, `phone`, và 50 điểm mốc khuôn mặt. Nhóm bạn đóng vai một đội gán nhãn:
+
+1. gán nhãn 3 clip (16 s, 30 fps) và 36 ảnh landmark trên CVAT;
+2. hai thành viên gán **độc lập** cùng một clip và 6 ảnh để đo mức đồng thuận;
+3. chạy kiểm tra tự động, xem lại từng flag trên CVAT, sửa lỗi thật, kiểm tra lại;
+4. đưa ra quyết định **Release / Hold / Rework** có số liệu và lý do.
+
+Dữ liệu là clip tổng hợp: tài xế hoạt hình, không có người thật. Nhãn đúng được định nghĩa bởi guideline bên dưới,
+không phải bởi một model. Giảng viên giữ đáp án (gold); bạn không xem được gold trước khi nộp.
+
+## 2. Bạn nhận được gì
+
+* `day21-gXX-package.zip`: giải nén ở thư mục gốc repo, tạo `data/manifests/` (clips, frame map, task/job ID của
+  nhóm), `data/prepared/` (3 clip + 36 ảnh anchor) và `data/README_day21-gXX.md` (ghi `driver_id` của nhóm).
+* Tài khoản CVAT và 6 task tiền tố `day21-gXX`:
+  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (36 ảnh), và hai task overlap
+  `day21-gXX-state-gXX-c1-r2`, `day21-gXX-landmark-images-r2` (6 ảnh) cho người gán thứ hai.
+* Bộ công cụ `dms_lab` (repo này): `normalize`, `check`, `compare`, `qc`.
+* `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
+
+Khởi động:
+
+```bash
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+cp .env.example .env                                      # điền CVAT_HOST + CVAT_TOKEN (hoặc user/password)
+python -m dms_lab preflight --config config/lab.yaml
+python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
+python -m pytest -q
+```
+
+## 3. Phân vai (luân phiên được, ghi rõ trong README)
+
+| Vai | Việc |
+|---|---|
+| Annotator 1 | 3 clip state + 36 ảnh landmark (task chính) |
+| Annotator 2 | clip c1 + 6 ảnh trong task `-r2`, **không xem** bản của annotator 1 trước khi xong |
+| Reviewer / adjudicator | xem từng flag trên CVAT, quyết định `confirmed` / `false_positive` / `unresolved`, phân xử bất đồng giữa 2 annotator |
+| Data engineer / QC | export, `normalize`, `check`, `compare`, phiếu QC |
+| Report / demo | `report.md`, README, bảng đóng góp |
+
+Gợi ý lịch: 0–10 h gán nhãn, 10–12 h export + check lần 1, 12–18 h review + sửa, 18–20 h check lần 2 + overlap,
+20–24 h báo cáo.
+
+## 4. Guideline nhãn (schema lab v1.1)
+
+### 4.1 Video: một track `face_state` cho tài xế
+
+Vẽ **một** rectangle track quanh mặt tài xế từ frame đầu tới frame cuối. Thuộc tính cố định: `role=driver`, `driver_id`
+(ghi đúng ID trong `clips.csv`/package, ví dụ `drv-g01`). Thuộc tính thay đổi theo thời gian (đặt trên keyframe; CVAT
+giữ giá trị tới keyframe sau):
+
+| Thuộc tính | Giá trị | Quy tắc |
+|---|---|---|
+| `eye_left`, `eye_right` | open, half, closed, occluded, unknown | trái/phải **theo ảnh**. open: mí che < 20 %; half: 20 % đến < 80 %; closed: ≥ 80 % |
+| `eye` | như trên | tổng hợp: một mắt occluded → occluded; một mắt unknown → unknown; cả hai open → open; cả hai closed → closed; half với open/half → half; closed với open/half → **unknown + `review_reason=asymmetric`** |
+| `mouth` | closed, talk, yawn, other_open, occluded, unknown | yawn cần xem cả đoạn, không phải mọi lần mở miệng; khẩu trang kín → occluded |
+| `head` | front, left, right, down, up, unknown | left/right theo ảnh |
+| `gaze` | road, mirror, cluster, side, phone, other, unknown | `phone` chỉ khi thấy rõ đang nhìn điện thoại; cúi đầu nhìn đùi là `other` |
+| `review_reason` | none, occlusion, blur, asymmetric, ambiguous_target, ambiguous_action, partial_event, missing_frame, other | bắt buộc khi có trường `unknown`/`occluded` hoặc ca cần xem lại |
+| `can_review` | checkbox | bật khi `review_reason ≠ none` |
+| `yawn_event`, `eyes_closed_event`, `phone_event` | unknown, true, false | xem 4.2 |
+
+Mặc định của mọi select là `unknown`: chưa gán **không** có nghĩa là false. Khi mặt ra khỏi khung hình, đặt track
+`outside` (phím/nút Outside trên CVAT); công cụ chuẩn hóa ghi unknown cho các frame đó, không kéo nhãn qua.
+
+### 4.2 Sự kiện
+
+| Event | Bằng chứng | Ngưỡng ở 30 fps |
+|---|---|---|
+| `eyes_closed` | `eye=closed` liên tục | > 0,5 s → **≥ 16 frame** (15 frame = 0,5 s là chưa đủ) |
+| `yawn` | `mouth=yawn` liên tục | ≥ 1 s → **≥ 30 frame** |
+| `phone` | `gaze=phone` liên tục | ≥ 1 s → **≥ 30 frame** |
+
+* Đặt `true` ở frame bắt đầu, `false` ở frame end+1. Thời lượng tính inclusive: n = end − start + 1.
+* Đoạn bằng chứng ngắn hơn ngưỡng (ví dụ chớp mắt 4 frame): state vẫn `closed`, event = `false`.
+* Bằng chứng không quan sát được (khẩu trang, kính râm, tay che): event = `unknown`. Không nối event qua unknown hay outside.
+* Đoạn chạm biên clip (frame 0 hoặc frame cuối): vẫn đặt `true`; nếu ngắn hơn ngưỡng thì thêm `review_reason=partial_event`
+  — công cụ sẽ ghi `pending`, không tính là positive.
+* Event khác loại được chồng lên nhau; cùng loại thì không.
+
+### 4.3 Landmark: 7 cụm, 50 điểm, cùng một group
+
+Trên mỗi ảnh: một box `face` (thuộc tính `role=driver`, `face_uid` = `<clip_id>-drv`) và 7 skeleton, **tất cả cùng một
+group** (chọn các object → Group). Tên cụm và ID theo Bài 3 (không đổi):
+
+| Cụm | ID | Đặt điểm (trái/phải theo ảnh) | Tối thiểu visible |
+|---|---|---|---:|
+| `longmaytrai` | 0–4 | lông mày trái, từ đầu ngoài → đầu trong, chia đều 0, ¼, ½, ¾, 1 | 3 |
+| `longmayphai` | 5–9 | lông mày phải, từ đầu trong → đầu ngoài, chia đều | 3 |
+| `songmui` | 10–13 | sống mũi, từ đầu trên → chóp, chia đều | 2 |
+| `mattrai` | 14–21 | 14 góc ngoài, 15–17 mi trên ở ¼, ½, ¾ bề ngang, 18 góc trong, 19–21 mi dưới ở ¾, ½, ¼ | 4 |
+| `matphai` | 22–29 | 22 góc trong, 23–25 mi trên ở ¼, ½, ¾, 26 góc ngoài, 27–29 mi dưới ở ¾, ½, ¼ | 4 |
+| `moingoai` | 30–41 | 30 khoé trái, 31–35 viền trên chia đều (1/6 … 5/6), 36 khoé phải, 37–41 viền dưới từ phải → trái | 6 |
+| `moitrong` | 42–49 | 42 khoé trong trái, 43–45 viền trong trên ở ¼, ½, ¾, 46 khoé trong phải, 47–49 viền trong dưới từ phải → trái | 4 |
+
+Trạng thái điểm:
+
+* **visible**: thấy rõ. **occluded**: bị che nhưng còn căn cứ để ước lượng (ví dụ tay che mắt, hình dạng mắt còn suy ra
+  được) — vẫn đặt vị trí ước lượng. **outside**: ngoài ảnh hoặc mất căn cứ (môi dưới khẩu trang, mắt sau kính râm).
+* Cụm có điểm không visible: đặt `visibility_reason` (mask, sunglasses, hand, out_of_image, blur, …).
+* Không xóa điểm, không đặt (0,0): điểm không quan sát được vẫn phải có, ở trạng thái `outside` + lý do.
+* Mắt nhắm / môi khép: mi trên và mi dưới trùng nhau là **hợp lệ**.
+* Dung sai chấm: visible ±5 px, occluded ±20 px theo từng trục; outside chỉ chấm trạng thái.
+
+## 5. Quy trình bắt buộc
+
+```bash
+# 1. Sau khi gán xong lần 1: export annotations-only (không kèm ảnh) của MỌI task chính
+python -m dms_lab export --out exports/before            # hoặc export bằng UI: CVAT for video 1.1 / CVAT for images 1.1
+python -m dms_lab normalize --input exports/before --out work/before
+python -m dms_lab check --input work/before --out reports/before
+# 2. Reviewer mở reports/before/report.html, bấm link job/frame, xem bằng chứng, ghi quyết định vào qc/review_log.csv
+# 3. Sửa trên CVAT, Save, export lại vào thư mục MỚI (không ghi đè)
+python -m dms_lab export --out exports/after
+python -m dms_lab normalize --input exports/after --out work/after
+python -m dms_lab check --input work/after --out reports/after
+# 4. Overlap: export task -r2, chuẩn hóa, đo đồng thuận trên phần chung
+python -m dms_lab export --replica 2 --out exports/overlap
+python -m dms_lab normalize --input exports/overlap --out work/overlap
+python -m dms_lab compare --ref work/after --pred work/overlap --intersect --out qc/agreement.json
+```
+
+`check` trả exit code 0 (không có blocker), 2 (có blocker — vẫn ghi report), 1 (lỗi chạy). Flag là **đề nghị kiểm tra**,
+không phải kết luận: `error` = vi phạm quy tắc, `review` = cần người xem. Thử trước với `fixtures/public/` (xem
+`fixtures/README.md`).
+
+Quyết định QC (mục 7.2 slide): tính tỉ lệ lỗi **đã xác nhận** theo từng tầng riêng (frame state, điểm landmark, event —
+không cộng mẫu số), rồi dùng `python -m dms_lab qc --input qc/qc_input.yaml`:
+
+```yaml
+# qc/qc_input.yaml (ví dụ)
+layers:
+  - {name: A_state_frames, sample_n: 1410, confirmed_errors: 12}
+  - {name: A_landmark_points, sample_n: 1800, confirmed_errors: 40}
+  - {name: B_events, sample_n: 9, confirmed_errors: 1, critical_unresolved: 0}
+permission_ok: true
+reference_ok: true        # đã phân xử bất đồng giữa 2 annotator
+review_complete: true
+```
+
+Quy tắc: Hold nếu thiếu quyền/reference/guideline hoặc còn lỗi nghiêm trọng chưa phân xử; Rework toàn lô nếu có lỗi hệ
+thống hoặc tầng nào > 10 %; Rework một phần nếu > 5 % đến 10 %; Release nếu mọi tầng ≤ 5 % và đã review xong.
+
+### 5.1 Tự khám phá trên CVAT (sau buổi demo)
+
+Buổi demo chỉ trình chiếu: giảng viên mở nhãn có sẵn, giải thích, chạy pipeline, không thao tác gán nhãn thay bạn.
+Các thao tác dưới đây bạn tự mày mò trên task của nhóm, trước khi gán hàng loạt. Không chấm riêng từng bài, nhưng
+nếu bỏ qua, các lỗi tương ứng sẽ hiện trong `check` và bị trừ điểm ở rubric. Gặp khó: xem tài liệu CVAT
+(Skeleton, Track mode, Attribute annotation), hỏi nhóm khác, rồi mới hỏi giảng viên.
+
+| # | Tự làm | Gợi ý tự kiểm | Demo đã cho xem ở |
+|---|---|---|---|
+| E1 | Vẽ một cụm skeleton (ví dụ `moingoai`, 12 điểm) đúng thứ tự ID | Export → `normalize`: `landmarks.csv` có đủ ID 30–41, không lệch thứ tự | landmark frame 0 (CAL-01) |
+| E2 | Gộp face box và 7 cụm vào cùng một group | Export XML: face box và 7 cụm có cùng `group_id` | landmark frame 0 |
+| E3 | Đặt một điểm `outside`, một điểm `occluded`, ghi `visibility_reason` | `normalize`: điểm outside có x,y rỗng, không phải (0,0) | landmark frame 9 (CAL-02) |
+| E4 | Trên track `face_state`, đổi một thuộc tính ở frame không phải keyframe để tạo keyframe mới; đặt event true/false đúng `end+1` | `events.csv` có start/end đúng như bạn tính bằng tay | state frame 150, 164, 241 |
+| E5 | Export annotations-only bằng UI (tắt "Save images") và bằng lệnh `dms_lab export` | Hai cách cho cùng `states.csv` sau `normalize` | phút 40–43 |
+| E6 | Cố ý gieo một lỗi (event ngắn hơn ngưỡng), chạy `check`, bấm link trong `report.html`, sửa, Save, export lại | Flag biến mất, không sinh flag mới | phút 47–55 |
+| E7 | Chạy `compare` giữa lần before và after của chính bạn | Đọc được resolved / new / remaining | phút 55–58 |
+
+Sau khi làm xong E6, xoá lỗi đã gieo (hoặc làm trên bản sao) trước khi gán thật.
+
+## 6. Nộp bài
+
+```text
+submission/
+  README.md            # cách chạy lại (lệnh thật), phiên bản CVAT/dms_lab/guideline, bảng phân vai + đóng góp
+  manifest/            # đúng các file trong data/manifests (clips, frame_map, assignments, tasks.json)
+  exports/before/      # zip annotations-only lần 1 (task chính)
+  exports/after/       # zip sau khi sửa
+  exports/overlap/     # zip task -r2
+  normalized/          # nội dung work/after (states, landmarks, faces, events, unknown, normalization_report.json)
+  qc/before/ qc/after/ # issues.csv, summary.json, report.html
+  qc/review_log.csv    # cột như issues.csv; status + decision + evidence_ref cho từng flag đã xem (≥ 3)
+  qc/agreement.json    # compare --intersect giữa 2 annotator
+  qc/qc_form.csv       # phiếu QC 3 (A1–A8, B1–B7)
+  qc/qc_summary.json   # quyết định before/after + lý do + mẫu số từng tầng
+  report.md            # 3–5 trang: ca khó, số liệu trước/sau, phân xử, hạn chế
+  bonus/               # tùy chọn: code + test + kết quả
+```
+
+Không nộp video/ảnh, không nộp token, không đưa dữ liệu lên repo public. `normalized/` phải sinh ra đúng từ
+`exports/after` (giảng viên chạy lại để đối chiếu).
+
+## 7. Rubric (100 điểm + bonus tối đa 20)
+
+| Hạng mục | Điểm | Tiêu chí |
+|---|---:|---|
+| Nguồn, metadata, schema, ca khó | 10 | quyền/manifest 5, coverage/trace 5 |
+| Landmark | 30 | topology/ID/group 10, visibility 10, vị trí và xử lý ca khó 10 |
+| State và event | 25 | state đúng 10, interval/threshold/unknown 10, đối chiếu export 5 |
+| QC | 25 | độc lập + phân xử 8, chỉ số/mẫu số trước/sau 8, review/fix có bằng chứng 9 |
+| Báo cáo và tái lập | 10 | cách chạy 4, phân tích hạn chế 4, đóng góp 2 |
+| Bonus công cụ | +10 | PoC chạy được, rule/use case có bằng chứng, không tự sửa nhãn |
+| Bonus thực nghiệm | +10 | test có cả valid/invalid, đối chứng, precision/recall hoặc thời gian review, phân tích FP/FN |
+
+Không có điểm cho số lượng flag hay cho việc dùng model mới. Giả mạo kết quả hoặc vi phạm quyền dữ liệu: Hold và xử lý theo
+quy chế. Được dùng coding agent, nhưng nhóm phải giải thích được nguyên lý, test, bằng chứng và giới hạn.
+
+## 8. Bonus (chọn tối đa 2, đề mở — không có lời giải sẵn)
+
+Viết checker **chỉ đọc** theo giao diện `dms_lab/student_extensions/protocol.py`, rule ID tiền tố `X_`, chạy bằng
+`python -m dms_lab.student_extensions.run --module <module> --input work/after --out reports/x`.
+
+| Hướng | Vấn đề | Cần chứng minh |
+|---|---|---|
+| A — Geometry | skeleton có cạnh cắt nhau, đảo ID, môi trong ra ngoài môi ngoài | bắt được lỗi seed và lỗi thật; mắt nhắm/môi khép **không** báo nhầm; không dùng ngưỡng pixel cố định cho mọi cỡ mặt |
+| B — Temporal | nhãn nhảy 1–2 frame, event bị ngắt/kéo dài, drift | tìm biên sai, 15/16 frame, unknown; đo số báo nhầm |
+| C — Eye signal | EAR / PERCLOS mâu thuẫn nhãn | EAR theo ánh xạ slide (`config/skeleton50.yaml` → `ear`), mẫu số nhỏ/điểm không visible = không hợp lệ; PERCLOS proxy có coverage, không diễn giải clip 16 s như PERCLOS 60 s |
+| D — CVAT extension | reviewer mất thời gian tìm lỗi | hàng đợi review (HTML/FastAPI) mở đúng job/frame, đánh dấu đã xem; không sửa dữ liệu ngoài phạm vi |
+| E — AI assist | gán tay tốn thời gian | so sánh thủ công vs có gợi ý trên cùng tập con: thời gian sửa, NME, lỗi ca khó; model chạy local, không gửi ảnh ra ngoài |
+
+Mỗi bonus phải có: ít nhất một tài liệu kỹ thuật đã đọc, test có ca hợp lệ và ca lỗi, số liệu precision/recall hoặc thời
+gian, và phân tích false positive/negative.
+
+## 9. Tham khảo
+
+* CVAT skeletons: https://docs.cvat.ai/docs/annotation/manual-annotation/shapes/skeletons/ · formats: https://docs.cvat.ai/docs/dataset_management/formats/
+* Soukupová & Čech 2016 (EAR): https://cmp.felk.cvut.cz/ftp/articles/cech/Soukupova-CVWW-2016.pdf · PERCLOS review 2023: https://pmc.ncbi.nlm.nih.gov/articles/PMC10108649/
+* Euro NCAP Safe Driving (chỉ để định hướng kịch bản, không phải ngưỡng của lab): https://www.euroncap.com/safe-driving/
+* MediaPipe Face Landmarker (bonus E, chạy local): https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
