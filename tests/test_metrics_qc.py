@@ -71,3 +71,16 @@ def test_state_agreement_unknown_excluded_and_reported():
     pred = [mk(0, "open"), mk(1, "open"), mk(2, "unknown")]
     r = state_agreement(ref, pred, ["eye"])
     assert r["fields"]["eye"]["n"] == 2 and r["fields"]["eye"]["excluded_ref_unknown"] == 1 and r["fields"]["eye"]["agreement"] == 0.5
+
+
+def test_qc_form_template_stills_get_landmark_items_only(tmp_path):
+    import csv as _csv
+    from dms_lab.qc import QC_ITEMS, write_qc_form_template
+    out = tmp_path / "qc_form.csv"
+    write_qc_form_template(out, ["g01-c1", "g01-c1r"], "v1", stills=frozenset({"g01-c1r"}))
+    rows = list(_csv.DictReader(out.open(encoding="utf-8")))
+    video = [r["item_id"] for r in rows if r["clip_id"] == "g01-c1"]
+    still = [r["item_id"] for r in rows if r["clip_id"] == "g01-c1r"]
+    assert video == list(QC_ITEMS)
+    assert still == ["A6", "A7", "A8"]
+    assert all(r["version"] == "v1" and r["result"] == "" for r in rows)

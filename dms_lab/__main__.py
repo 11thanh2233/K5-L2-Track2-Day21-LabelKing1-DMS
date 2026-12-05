@@ -160,11 +160,30 @@ def cmd_compare(a) -> int:
 
 def cmd_qc(a) -> int:
     import yaml
-    from .qc import Layer, QCInput, decide
-    d = yaml.safe_load(Path(a.input).read_text(encoding="utf-8"))
-    q = QCInput(layers=[Layer(**l) for l in d["layers"]], **{k: v for k, v in d.items() if k != "layers"})
-    r = decide(q)
+    from .qc import Layer, QCInput, decide, write_qc_form_template
+    if a.form_template:
+        from .manifests import load_manifest
+        from .normalize import file_sha
+        md = Path(a.manifest)
+        man = load_manifest(md)
+        write_qc_form_template(Path(a.form_template), sorted(man.clips), file_sha(md / "clips.csv")[:12],
+                               stills={c for c, r in man.clips.items() if r["source_uri"].startswith("stills:")})
+        print(f"qc: wrote QC form template ({len(man.clips)} clips) -> {a.form_template}")
+        if not a.input:
+            return 0
+    if not a.input:
+        raise SystemExit("qc: --input is required (or use --form-template alone)")
+
+    def run(path: str) -> dict:
+        d = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        q = QCInput(layers=[Layer(**l) for l in d["layers"]], **{k: v for k, v in d.items() if k != "layers"})
+        return decide(q)
+
+    r = {"before": run(a.before), "after": run(a.input)} if a.before else run(a.input)
     print(json.dumps(r, indent=2))
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(r, indent=2) + "\n", encoding="utf-8")
     return 0
 
 
@@ -279,8 +298,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--intersect", action="store_true", help="overlap subset: only clips/anchors present in both folders")
     sp.set_defaults(fn=cmd_compare)
 
-    sp = sub.add_parser("qc", help="Release/Hold/Rework decision from a QC YAML (per-layer counts)")
-    sp.add_argument("--input", required=True)
+    sp = sub.add_parser("qc", help="Release/Hold/Rework decision from a QC YAML (per-layer counts); QC form template")
+    sp.add_argument("--input", help="QC YAML of the checked sample (after review/fix)")
+    sp.add_argument("--before", help="QC YAML of the first pass: output becomes {before, after}")
+    sp.add_argument("--out", help="also write the decision JSON here (e.g. qc/qc_summary.json)")
+    sp.add_argument("--form-template", help="write the QC form CSV (items A1-A8, B1-B7 per clip) here, e.g. qc/qc_form.csv")
+    sp.add_argument("--manifest", default="data/manifests", help="manifest dir for --form-template")
     sp.set_defaults(fn=cmd_qc)
 
     sp = sub.add_parser("demo", help="instructor demo workflow")

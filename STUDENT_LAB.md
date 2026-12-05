@@ -159,6 +159,7 @@ python -m dms_lab export --out exports/before            # hoặc export bằng 
 python -m dms_lab normalize --input exports/before --out work/before
 python -m dms_lab check --input work/before --out reports/before
 # 2. Reviewer mở reports/before/report.html, bấm link job/frame, xem bằng chứng, ghi quyết định vào qc/review_log.csv
+mkdir -p qc && cp reports/before/issues.csv qc/review_log.csv   # rồi điền status, reviewer, decision, evidence_ref
 # 3. Sửa trên CVAT, Save, export lại vào thư mục MỚI (không ghi đè)
 python -m dms_lab export --out exports/after
 python -m dms_lab normalize --input exports/after --out work/after
@@ -173,11 +174,16 @@ python -m dms_lab compare --ref work/after --pred work/overlap --intersect --out
 không phải kết luận: `error` = vi phạm quy tắc, `review` = cần người xem. Thử trước với `fixtures/public/` (xem
 `fixtures/README.md`).
 
+`qc/review_log.csv`: mỗi dòng là một flag đã xem (ít nhất 3). Cột `status` nhận một trong `confirmed` (lỗi thật, chưa
+sửa), `fixed` (lỗi thật, đã sửa trên CVAT), `false_positive` (flag sai, nhãn đúng), `unresolved` (chưa đủ căn cứ);
+`decision` ghi ngắn quyết định; `evidence_ref` ghi bằng chứng đã xem (job/frame, điểm, lý do). Dòng thiếu `decision`
+hoặc `evidence_ref` không được tính.
+
 Quyết định QC (mục 7.2 slide): tính tỉ lệ lỗi **đã xác nhận** theo từng tầng riêng (frame state, điểm landmark, event —
-không cộng mẫu số), rồi dùng `python -m dms_lab qc --input qc/qc_input.yaml`:
+không cộng mẫu số). Ghi hai file YAML (lần 1 và sau khi sửa), rồi cho công cụ ra quyết định và sinh phiếu QC:
 
 ```yaml
-# qc/qc_input.yaml (ví dụ)
+# qc/qc_input_after.yaml (ví dụ; qc/qc_input_before.yaml cùng dạng, số liệu của lần 1)
 layers:
   - {name: A_state_frames, sample_n: 1410, confirmed_errors: 12}
   - {name: A_landmark_points, sample_n: 600, confirmed_errors: 14}
@@ -186,6 +192,14 @@ permission_ok: true
 reference_ok: true        # đã phân xử bất đồng giữa 2 annotator
 review_complete: true
 ```
+
+```bash
+python -m dms_lab qc --input qc/qc_input_after.yaml --before qc/qc_input_before.yaml --out qc/qc_summary.json
+python -m dms_lab qc --form-template qc/qc_form.csv     # phiếu QC 3: mỗi clip một dòng cho từng mục A1–A8, B1–B7
+```
+
+Điền phiếu `qc/qc_form.csv`: cột `result` (`pass` / `fail` / `n/a`), `issue_id` nếu có, `evidence`, `reviewer`,
+`reviewed_at`. Ảnh thật (`cNr`) chỉ có các mục landmark A6–A8.
 
 Quy tắc: Hold nếu thiếu quyền/reference/guideline hoặc còn lỗi nghiêm trọng chưa phân xử; Rework toàn lô nếu có lỗi hệ
 thống hoặc tầng nào > 10 %; Rework một phần nếu > 5 % đến 10 %; Release nếu mọi tầng ≤ 5 % và đã review xong.
@@ -210,6 +224,18 @@ nếu bỏ qua, các lỗi tương ứng sẽ hiện trong `check` và bị tr�
 Sau khi làm xong E6, xoá lỗi đã gieo (hoặc làm trên bản sao) trước khi gán thật.
 
 ## 6. Nộp bài
+
+Đóng gói từ các thư mục đã chạy ở mục 5:
+
+```bash
+mkdir -p submission/qc && cp -R data/manifests submission/manifest
+mkdir -p submission/exports && cp -R exports/before exports/after exports/overlap submission/exports/
+cp -R work/after submission/normalized
+cp -R reports/before submission/qc/before && cp -R reports/after submission/qc/after
+cp qc/review_log.csv qc/agreement.json qc/qc_form.csv qc/qc_summary.json submission/qc/
+# submission/README.md và submission/report.md: nhóm tự viết (nội dung ở cây thư mục dưới)
+(cd submission && zip -r ../submission.zip .)
+```
 
 ```text
 submission/

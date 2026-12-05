@@ -20,7 +20,7 @@ Bắt đầu ở checkpoint `review_ready` (nhãn có sẵn). Giảng viên mở
 | 47 | `report.html` | 150–164, 165–240 | flag = đề nghị kiểm |
 | 50 | state job | **165** | cho xem sửa: `eyes_closed_event=true` → **Save** (hoặc `reset --checkpoint corrected`) → export after (E6) |
 | 55 | `demo compare --run $RUN` | — | 4 → 2 flag; Rework (batch) → Release trên mẫu |
-| 58 | `STUDENT_LAB.md` | — | mục 5.1 tự khám phá; 3 clip + 36 ảnh, 24 h, overlap, bonus |
+| 58 | `STUDENT_LAB.md` | — | mục 3 phân vai (~3 giờ); 5.1 tự khám phá; 3 clip + 12 ảnh (3 ảnh thật LaPa), 24 h, overlap, bonus |
 
 ```bash
 python -m dms_lab demo reset --apply                                  # về review_ready (bắt đầu buổi)

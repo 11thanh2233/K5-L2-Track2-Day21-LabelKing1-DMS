@@ -18,6 +18,15 @@ khuôn mặt, kiểm tra chất lượng trước khi release).
 Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và chấm tự động nằm ở repo riêng **day21-dms-lab-coach**
 (không phát cho học viên).
 
+## Bắt đầu theo vai trò
+
+| Bạn là | Đọc | Việc đầu tiên |
+|---|---|---|
+| Học viên | [STUDENT_LAB.md](STUDENT_LAB.md) | nhận `day21-gXX-package.zip` + tài khoản CVAT từ giảng viên, giải nén ở gốc repo, làm theo mục 2–6 |
+| Giảng viên (demo) | [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | clone cả repo coach bên cạnh, `python -m coach.demo_build` (render media demo), rồi `demo preflight` / `provision` |
+| Giảng viên (dữ liệu thật) | [demo/REAL_MEDIA_RUNBOOK.md](demo/REAL_MEDIA_RUNBOOK.md), [demo/REAL_CLASS_SCRIPT.md](demo/REAL_CLASS_SCRIPT.md) | root private `../instructor_private/demo`, `demo verify-real` |
+| Lab coach | README của repo **day21-dms-lab-coach** | sinh gói nhóm theo seed, tạo task CVAT, chấm bài |
+
 ## Dữ liệu và quyền
 
 Video và phần lớn ảnh trong lab là **tổng hợp**: một tài xế hoạt hình do nhóm giảng dạy render sẵn và phát trong gói của
@@ -51,18 +60,22 @@ python -m dms_lab preflight --config config/lab.yaml
 python -m pytest -q
 ```
 
-Lệnh theo slide 63 (đều đã chạy thật):
+Luồng của học viên (slide 63; đều đã chạy thật). Task CVAT của nhóm do lab coach tạo sẵn và ghi ID vào gói nhóm, nên
+học viên **không** chạy `create-tasks`:
 
 ```bash
+unzip day21-gXX-package.zip                # tạo data/manifests, data/prepared, data/README_day21-gXX.md
 python -m dms_lab preflight --config config/lab.yaml
-python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
-python -m dms_lab create-tasks --config config/lab.yaml --dry-run
-python -m dms_lab create-tasks --config config/lab.yaml --apply
-# Trong CVAT: annotate, save, export annotations only (không kèm ảnh)
-python -m dms_lab normalize --input exports/ --out work/
-python -m dms_lab check --input work/ --out reports/
+python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21   # chỉ kiểm, không tải gì
+# Trên CVAT: annotate, Save
+python -m dms_lab export --out exports/before            # annotations-only mọi task trong data/manifests/tasks.json
+python -m dms_lab normalize --input exports/before --out work/before
+python -m dms_lab check --input work/before --out reports/before
 python -m pytest -q
 ```
+
+`create-tasks` chỉ dùng khi tự dựng một CVAT riêng để luyện tập (dry-run mặc định, `--apply` để ghi, chỉ chạm tiền tố
+`day21-*`).
 
 ## CLI
 
@@ -76,7 +89,7 @@ python -m pytest -q
 | `normalize` | XML/zip CVAT → `states/landmarks/faces/events/unknown.csv` + `normalization_report.json` | fail-closed khi không map được frame |
 | `check` | luật QC nền → `issues.csv`, `summary.json`, `report.html` | exit 0 / 2 (blocker) / 1 (lỗi chạy); `--rule`, `--format` |
 | `compare` | chỉ số giữa hai thư mục chuẩn hóa (đồng thuận hoặc so reference) | `--intersect` cho phần overlap |
-| `qc` | Release / Hold / Rework từ số lỗi đã xác nhận theo tầng | mẫu số từng tầng riêng |
+| `qc` | Release / Hold / Rework từ số lỗi đã xác nhận theo tầng (`--before` cho before/after, `--out`); `--form-template` sinh phiếu QC | mẫu số từng tầng riêng |
 | `demo prepare/preflight/provision/reset/rehearse/compare` | workflow giảng viên | xem runbook |
 | `demo acquire/inspect-media/verify-real` | dữ liệu thật cho demo (root private ngoài git) | dry-run mặc định; xem demo/REAL_MEDIA_RUNBOOK.md |
 

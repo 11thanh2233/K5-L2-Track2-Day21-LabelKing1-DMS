@@ -88,12 +88,15 @@ def _rates(q: QCInput) -> dict:
     return {l.name: {"n": l.sample_n, "confirmed_errors": l.confirmed_errors, "rate": l.rate} for l in q.layers}
 
 
-def write_qc_form_template(path: Path, clip_ids: list[str], version: str) -> None:
+def write_qc_form_template(path: Path, clip_ids: list[str], version: str, stills: set[str] | frozenset = frozenset()) -> None:
+    """One row per (clip, QC item). Still-image clips (landmark images only) get the landmark/driver items A6-A8 only."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=QC_FORM_COLS)
         w.writeheader()
         for clip in clip_ids:
             for item in QC_ITEMS:
+                if clip in stills and item not in ("A6", "A7", "A8"):
+                    continue
                 w.writerow({"layer": "A" if item.startswith("A") else "B", "item_id": item, "clip_id": clip, "sample_id": "",
                             "result": "", "issue_id": "", "evidence": "", "reviewer": "", "reviewed_at": "", "version": version})

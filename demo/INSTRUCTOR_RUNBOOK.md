@@ -22,11 +22,13 @@ Lớp bắt đầu ở checkpoint `review_ready` (cấu hình `demo.class_start_
 
 ## 0. Trước buổi học (tối hôm trước, khoảng 15 phút máy chạy + 15 phút xem lại)
 
-Chạy từ thư mục gốc repo (`day21-dms-lab/`), đã kích hoạt venv:
+Cần cả hai repo đặt cạnh nhau (`day21-dms-lab/` và `day21-dms-lab-coach/`), đã kích hoạt venv. Media demo
+(`demo/media/`) không nằm trong git: render một lần trên máy giảng viên bằng repo coach (lệnh này tự chạy luôn
+`demo prepare`). Sau đó chạy mọi lệnh từ thư mục gốc repo học viên:
 
 ```bash
-python -m coach.demo_build                          # (chạy trong repo coach) render clip + 12 anchor + overlay + snapshot
-python -m dms_lab demo prepare                      # kiểm media + fixture offline + expected flags
+(cd ../day21-dms-lab-coach && python -m coach.demo_build)   # render clip + 12 anchor + overlay + snapshot, rồi demo prepare
+python -m dms_lab demo prepare                      # (chạy lại được) kiểm media + fixture offline + expected flags
 python -m dms_lab demo preflight --mode live         # phải ra "0 FAIL"
 python -m dms_lab demo provision --apply             # tạo/dùng lại task, nạp checkpoint review_ready, sinh LIVE_CUE_SHEET.md
 python -m dms_lab demo rehearse --mode live          # D02, D03, D06, D07 tự động; ~1 phút; tự khôi phục trạng thái cũ
@@ -81,7 +83,7 @@ bạn tự làm trên task nhóm", không làm thay.
 | 47–50 | `report.html`: `EVENT_DURATION` 150–164 (error) + `EVENT_STATE_CONFLICT` 165–240. Bấm link job/frame | Q14. Flag là kết luận hay đề nghị kiểm tra? | — |
 | 50–55 | Cho xem cách sửa: frame 165 → DETAILS → `eyes_closed_event` (một cú bấm + Save, hoặc `demo reset --checkpoint corrected --apply`). Export vào `$RUN/exports/after/`, normalize + check lại | Lỗi biến mất; 2 flag review còn lại phải phân xử | E6 |
 | 55–58 | `python -m dms_lab demo compare --run $RUN`; mở `comparison.md`, `qc_summary.json` | Q15. Số flag giảm có chứng minh nhãn đúng hơn không? | E7 |
-| 58–60 | Mở `STUDENT_LAB.md`: mục 5.1 (tự khám phá), 3 clip + 36 ảnh/nhóm, hạn 24 giờ, rubric | Nhóm biết phải nộp gì; không có gold | — |
+| 58–60 | Mở `STUDENT_LAB.md`: mục 3 (phân vai, ~3 giờ), 5.1 (tự khám phá), 3 clip + 12 ảnh/nhóm (9 tổng hợp + 3 ảnh thật LaPa), hạn 24 giờ, rubric | Nhóm biết phải nộp gì; không có gold | — |
 
 Kết quả mong đợi của compare (đã kiểm offline và live): flag 4 → 2; resolved 2 (QC-01), new 0, remaining 2
 (`EVENT_DURATION` review 466–479 = pending ở biên clip; `VISIBILITY_MIN` review ảnh 455 = điểm mắt phải ước lượng khi tay che).
