@@ -25,6 +25,7 @@ paths:
 assignment:
   overlap_clip: auto              # auto = first clip in clips.csv; annotated twice (replica r2)
   overlap_anchors: 6              # first N anchors of that clip annotated twice
+  landmark_job_size: 0            # >0: split the landmark task into CVAT jobs of N images (group packages: one job per clip)
 cvat:
   prefix: day21-g00               # override per group: day21-gXX ; demo uses day21-demo
   scope_marker: "day21-lab-scope"

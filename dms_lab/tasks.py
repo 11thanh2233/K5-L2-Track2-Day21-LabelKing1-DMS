@@ -42,8 +42,10 @@ def plan_tasks(cfg: LabConfig, manifest_dir: Path, prepared: Path) -> dict:
             tasks.append({"name": f"{prefix}-state-{cid}-r2", "project": f"{prefix}-state", "type": "state", "clip_id": cid,
                           "files": [str(prepared / f"{cid}.mp4")], "replica": 2})
     if anchors:
+        job_size = int(cfg.get("assignment.landmark_job_size", 0) or 0)   # >0: one CVAT job per N images (split work across annotators)
         tasks.append({"name": f"{prefix}-landmark-images", "project": f"{prefix}-landmark", "type": "landmark", "clip_id": "*",
-                      "files": [str(prepared / "anchors" / r["image_name"]) for r in anchors], "replica": 1})
+                      "files": [str(prepared / "anchors" / r["image_name"]) for r in anchors], "replica": 1,
+                      **({"segment_size": job_size} if job_size else {})})
         if overlap_n:
             ov = [a for a in anchors if a["clip_id"] == (overlap_clip or anchors[0]["clip_id"])][:overlap_n]
             tasks.append({"name": f"{prefix}-landmark-images-r2", "project": f"{prefix}-landmark", "type": "landmark", "clip_id": "*",
@@ -83,7 +85,7 @@ def apply_tasks(cfg: LabConfig, plan: dict, manifest_dir: Path, client: CvatClie
             verify_task_media(c, task, t)
             log(f"reuse task {t['name']} id={task['id']} size={task['size']} (media verified)")
         else:
-            task = found[0] if found else c.create_task(t["name"], pid)
+            task = found[0] if found else c.create_task(t["name"], pid, segment_size=t.get("segment_size"))
             if not found:
                 log(f"created task {t['name']} id={task['id']}")
             task = c.upload_data(task["id"], [Path(f) for f in t["files"]], image_quality=95)

@@ -99,5 +99,23 @@ a static SVG layout for the CVAT skeleton, and `tests/data/face_truths.json` (3 
 | `python -m pytest -q` | 76 passed, 1 skipped (T25 moved to coach hidden tests) |
 | `demo prepare`, `demo preflight --mode offline/live`, `demo rehearse --mode offline/live` | OK / 0 FAIL / PASS (live 58 s) |
 | Bug fixed | `demo rehearse --mode live` reported FAIL after the show-style change because D04 was not a recognised non-blocking value; D04 is now `external` (checked by `scripts/ui_show_check.py`) |
-| Student `prepare` on a generated group package (g01) | 3 clips CFR 30, 36 anchors; a `synth:` source is refused |
+| Student `prepare` on a generated group package (g01) | 3 clips CFR 30, 4 anchors per clip (12); a `synth:` source is refused |
 | Real demo `demo prepare --root`, `rehearse --mode offline` | OK / PASS |
+
+## Smaller group workload (2026-12-06)
+
+Target: about 1 hour of annotation per member and 2.5–3 hours for the whole group (parallel work).
+Each group now has 12 landmark images (4 per clip, all hard cases) instead of 36, and the landmark task is split into one
+CVAT job per clip (`assignment.landmark_job_size`). The overlap replica covers clip c1 and its 4 images.
+
+| Check | Result |
+|---|---|
+| `python -m pytest -q` | 76 passed, 1 skipped |
+| `python -m dms_lab demo rehearse --mode offline` | PASS |
+| Student `prepare` on regenerated g01 package | 3 clips CFR 30, 4 anchors per clip |
+| Coach: hard-case coverage, same seed | 6/6 groups OK |
+| Coach: hidden tests | 20 passed |
+| Coach: grader on simulated submissions (g01) | good 96/96 auto, sloppy 57.93/96 |
+| Coach: `provision --groups g01` dry-run | 6 tasks; landmark task 12 images, `-r2` 4 images |
+
+Time estimates in `STUDENT_LAB.md` §3 are estimates, not measured on students.

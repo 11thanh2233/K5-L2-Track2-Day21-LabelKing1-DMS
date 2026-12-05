@@ -1,14 +1,18 @@
 # Day 21 — Bài lab nhóm: Gán nhãn DMS và kiểm tra chất lượng
 
-**Hình thức:** nhóm 4–6 người · **Hạn nộp:** 24 giờ sau buổi demo · **Nộp:** `submission.zip` qua kênh giảng viên cấp.
+**Hình thức:** nhóm 4–6 người · **Thời lượng:** khoảng 2,5–3 giờ làm việc của cả nhóm (làm song song) · **Hạn nộp:** 24 giờ
+sau buổi demo · **Nộp:** `submission.zip` qua kênh giảng viên cấp.
+
+Khối lượng gán nhãn được giữ nhỏ có chủ đích: mỗi người gán khoảng 1 giờ. Phần lớn điểm nằm ở **quy trình** (export đúng,
+kiểm tra, review có bằng chứng, đo đồng thuận, quyết định QC) và các **ca khó** mà người gán nhãn thật hay sai.
 
 ## 1. Bạn sẽ làm gì
 
 Một hệ thống giám sát tài xế (DMS) cần dữ liệu có nhãn đáng tin: trạng thái mắt/miệng/đầu/hướng nhìn theo từng frame,
 các sự kiện `yawn`, `eyes_closed`, `phone`, và 50 điểm mốc khuôn mặt. Nhóm bạn đóng vai một đội gán nhãn:
 
-1. gán nhãn 3 clip (16 s, 30 fps) và 36 ảnh landmark trên CVAT;
-2. hai thành viên gán **độc lập** cùng một clip và 6 ảnh để đo mức đồng thuận;
+1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT (4 ảnh mỗi clip, ảnh nào cũng là ca khó);
+2. một thành viên khác gán **độc lập** lại clip c1 và 4 ảnh của nó để đo mức đồng thuận;
 3. chạy kiểm tra tự động, xem lại từng flag trên CVAT, sửa lỗi thật, kiểm tra lại;
 4. đưa ra quyết định **Release / Hold / Rework** có số liệu và lý do.
 
@@ -18,10 +22,11 @@ không phải bởi một model. Giảng viên giữ đáp án (gold); bạn kh�
 ## 2. Bạn nhận được gì
 
 * `day21-gXX-package.zip`: giải nén ở thư mục gốc repo, tạo `data/manifests/` (clips, frame map, task/job ID của
-  nhóm), `data/prepared/` (3 clip + 36 ảnh anchor) và `data/README_day21-gXX.md` (ghi `driver_id` của nhóm).
+  nhóm), `data/prepared/` (3 clip + 12 ảnh anchor) và `data/README_day21-gXX.md` (ghi `driver_id` của nhóm).
 * Tài khoản CVAT và 6 task tiền tố `day21-gXX`:
-  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (36 ảnh), và hai task overlap
-  `day21-gXX-state-gXX-c1-r2`, `day21-gXX-landmark-images-r2` (6 ảnh) cho người gán thứ hai.
+  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (12 ảnh, chia sẵn 3 job: job 1 = 4 ảnh của c1,
+  job 2 = c2, job 3 = c3), và hai task overlap `day21-gXX-state-gXX-c1-r2`, `day21-gXX-landmark-images-r2` (4 ảnh)
+  cho người gán độc lập.
 * Bộ công cụ `dms_lab` (repo này): `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
 
@@ -38,16 +43,29 @@ python -m pytest -q
 
 ## 3. Phân vai (luân phiên được, ghi rõ trong README)
 
-| Vai | Việc |
-|---|---|
-| Annotator 1 | 3 clip state + 36 ảnh landmark (task chính) |
-| Annotator 2 | clip c1 + 6 ảnh trong task `-r2`, **không xem** bản của annotator 1 trước khi xong |
-| Reviewer / adjudicator | xem từng flag trên CVAT, quyết định `confirmed` / `false_positive` / `unresolved`, phân xử bất đồng giữa 2 annotator |
-| Data engineer / QC | export, `normalize`, `check`, `compare`, phiếu QC |
-| Report / demo | `report.md`, README, bảng đóng góp |
+| Vai | Việc | Ước tính |
+|---|---|---|
+| Annotator A | clip c1 (task state) + job 1 của task landmark (4 ảnh của c1) | ≈ 1 giờ |
+| Annotator B | clip c2 + job 2 (4 ảnh) | ≈ 1 giờ |
+| Annotator C | clip c3 + job 3 (4 ảnh) | ≈ 1 giờ |
+| Annotator độc lập | task `-r2`: clip c1 + 4 ảnh, **không xem** bản của annotator A trước khi xong | ≈ 1 giờ |
+| Reviewer / adjudicator | xem từng flag trên CVAT, quyết định `confirmed` / `false_positive` / `unresolved`, phân xử bất đồng giữa 2 người gán c1 | ≈ 45 phút |
+| Data engineer / QC | export, `normalize`, `check`, `compare`, phiếu QC | ≈ 30 phút |
+| Report | `report.md`, README, bảng đóng góp | ≈ 30 phút |
 
-Gợi ý lịch: 0–10 h gán nhãn, 10–12 h export + check lần 1, 12–18 h review + sửa, 18–20 h check lần 2 + overlap,
-20–24 h báo cáo.
+Nhóm 4 người: ba người gán A/B/C, người thứ tư gán bản độc lập; sau khi gán xong, mỗi người nhận thêm một vai
+reviewer, QC hoặc report. Ước tính trên áp dụng khi đã làm E1–E4 ở mục 5.1 (khoảng 15 phút).
+
+Gợi ý lịch (tính từ lúc bắt đầu):
+
+| Thời điểm | Việc |
+|---|---|
+| 0:00–0:15 | cài đặt, `preflight`, đọc guideline mục 4, thử E1–E4 trên task của mình |
+| 0:15–1:15 | gán nhãn song song (A, B, C và người gán độc lập) |
+| 1:15–1:35 | export lần 1, `normalize`, `check` |
+| 1:35–2:15 | review từng flag trên CVAT, sửa, Save, export lại, `check` lần 2 |
+| 2:15–2:35 | overlap: `compare --intersect`, phân xử, phiếu QC, quyết định Release/Hold/Rework |
+| 2:35–3:00 | `report.md`, README, đóng gói `submission.zip` |
 
 ## 4. Guideline nhãn (schema lab v1.1)
 
@@ -139,7 +157,7 @@ không cộng mẫu số), rồi dùng `python -m dms_lab qc --input qc/qc_input
 # qc/qc_input.yaml (ví dụ)
 layers:
   - {name: A_state_frames, sample_n: 1410, confirmed_errors: 12}
-  - {name: A_landmark_points, sample_n: 1800, confirmed_errors: 40}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 14}
   - {name: B_events, sample_n: 9, confirmed_errors: 1, critical_unresolved: 0}
 permission_ok: true
 reference_ok: true        # đã phân xử bất đồng giữa 2 annotator
@@ -183,7 +201,7 @@ submission/
   qc/agreement.json    # compare --intersect giữa 2 annotator
   qc/qc_form.csv       # phiếu QC 3 (A1–A8, B1–B7)
   qc/qc_summary.json   # quyết định before/after + lý do + mẫu số từng tầng
-  report.md            # 3–5 trang: ca khó, số liệu trước/sau, phân xử, hạn chế
+  report.md            # 1–2 trang: ca khó, số liệu trước/sau, phân xử, hạn chế
   bonus/               # tùy chọn: code + test + kết quả
 ```
 
