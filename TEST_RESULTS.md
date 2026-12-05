@@ -149,3 +149,8 @@ Each student forks into a private group repo, runs CVAT locally and creates the 
 | Preflight | `preflight --cvat off` | 15 checks, 0 FAIL |
 
 Not run: `create-tasks --clips ... --apply` against a real CVAT (dry-run only in this session).
+
+Live check on CVAT 2.75.1 (localhost, 2026-12-06): `create-tasks --clips c1/c2/c3` and `--clips c1 --replica 2` with
+`--apply` created 8 tasks and merged `tasks.json`; a re-run reused them (media verified); `export` → `normalize`
+(0 issues) → `check` worked with job/frame links. Test projects deleted afterwards. Group repos are public now: only
+`submission/` is committed, `data/` stays ignored.

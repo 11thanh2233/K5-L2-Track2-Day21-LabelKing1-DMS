@@ -20,9 +20,13 @@ demo/manifests/assignments.csv
 instructor_private/
 *.task
 
-# group package and everything derived from it: never commit (LaPa licence: no redistribution; other groups must not see it)
+# group package and working folders: never commit (group repos are public; LaPa licence forbids redistribution).
+# Only submission/ (text labels and reports, no media) is committed.
 /data/
 /qc/
-/submission/
 submission.zip
 day21-g*-package.zip
+submission/**/*.mp4
+submission/**/*.png
+submission/**/*.jpg
+submission/**/*.jpeg

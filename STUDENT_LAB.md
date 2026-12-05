@@ -1,7 +1,7 @@
 # Day 21 — Bài lab nhóm: Gán nhãn DMS và kiểm tra chất lượng
 
 **Hình thức:** nhóm 4–6 người · **Thời lượng:** khoảng 2,5–3 giờ làm việc của cả nhóm (làm song song) · **Hạn nộp:** 24 giờ
-sau buổi demo · **Nộp:** `submission.zip` qua kênh giảng viên cấp.
+sau buổi demo · **Nộp:** link repo **public** của nhóm + tag `day21-submission` (mục 6).
 
 Khối lượng gán nhãn được giữ nhỏ có chủ đích: mỗi người gán khoảng 1 giờ. Phần lớn điểm nằm ở **quy trình** (export đúng,
 kiểm tra, review có bằng chứng, đo đồng thuận, quyết định QC) và các **ca khó** mà người gán nhãn thật hay sai.
@@ -29,11 +29,16 @@ xem được gold trước khi nộp.
 * Bộ công cụ `dms_lab` (repo này): `create-tasks`, `export`, `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
 
-Repo của nhóm: một người tạo repo **private** từ repo này (GitHub: "Use this template" hoặc import, rồi chọn Private) và
-mời các thành viên. **Không** dùng nút Fork của một repo public: fork của repo public luôn là public, ai cũng xem được.
-`data/`, `exports/`, `work/`, `reports/`, `qc/` và `submission/` đã nằm trong `.gitignore`. Không commit chúng, kể cả
-trong repo private: ảnh LaPa không được phát lại, và nhóm khác không được thấy nhãn của nhóm bạn. Chia sẻ zip export qua
-kênh riêng của nhóm.
+Repo của nhóm: một người fork repo này thành repo **public** (lab coach cần đọc được để chấm) và mời các thành viên làm
+collaborator. Repo public thì ai cũng xem được, nên:
+
+* `data/` (gói nhóm: video, ảnh tổng hợp, ảnh LaPa), `exports/`, `work/`, `reports/`, `qc/` đã nằm trong `.gitignore`.
+  Không bao giờ commit `data/` hay ảnh/video: giấy phép LaPa không cho phát lại.
+* Chỉ thư mục `submission/` được commit (mục 6): nhãn dạng text (zip annotations-only, CSV, báo cáo), không có ảnh.
+* Không commit `.env` hay token CVAT.
+
+Trong lúc làm, chia sẻ zip export giữa các thành viên qua kênh riêng của nhóm (hoặc commit vào `submission/` khi đã
+xong lần export đó).
 
 Mỗi thành viên, trên máy mình:
 
@@ -85,7 +90,7 @@ Gợi ý lịch (tính từ lúc bắt đầu):
 | 1:15–1:35 | export lần 1, `normalize`, `check` |
 | 1:35–2:15 | review từng flag trên CVAT, sửa, Save, export lại, `check` lần 2 |
 | 2:15–2:35 | overlap: `compare --intersect`, phân xử, phiếu QC, quyết định Release/Hold/Rework |
-| 2:35–3:00 | `report.md`, README, đóng gói `submission.zip` |
+| 2:35–3:00 | `report.md`, README, gom `submission/`, commit, push, gắn tag `day21-submission` |
 
 ## 4. Guideline nhãn (schema lab v1.1)
 
@@ -261,7 +266,8 @@ Sau khi làm xong E6, xoá lỗi đã gieo (hoặc làm trên bản sao) trướ
 
 ## 6. Nộp bài
 
-Đóng gói từ các thư mục đã chạy ở mục 5:
+Gom bài vào `submission/` từ các thư mục đã chạy ở mục 5, commit lên repo public của nhóm, gắn tag, rồi gửi link repo
+cho lab coach qua kênh lớp. Lab coach chấm đúng commit của tag `day21-submission`; commit sau hạn không được tính.
 
 ```bash
 mkdir -p submission/qc && mkdir -p submission/manifest && cp data/manifests/clips.csv data/manifests/frame_map.csv submission/manifest/
@@ -270,7 +276,9 @@ cp -R work/after submission/normalized
 cp -R reports/before submission/qc/before && cp -R reports/after submission/qc/after
 cp qc/review_log.csv qc/agreement.json qc/qc_form.csv qc/qc_summary.json submission/qc/
 # submission/README.md và submission/report.md: nhóm tự viết (nội dung ở cây thư mục dưới)
-(cd submission && zip -r ../submission.zip .)
+git status --short                     # chỉ thấy submission/ (và code bonus nếu có); không có data/, ảnh, video, .env
+git add submission && git commit -m "Day 21 submission" && git push
+git tag day21-submission && git push origin day21-submission     # nộp lại trước hạn: git tag -f ... && git push -f origin day21-submission
 ```
 
 ```text
@@ -290,7 +298,7 @@ submission/
   bonus/               # tùy chọn: code + test + kết quả
 ```
 
-Không nộp video/ảnh, không nộp token, không đưa dữ liệu lên repo public. `normalized/` phải sinh ra đúng từ
+Không commit video/ảnh hay token: repo là public. Grader bỏ qua file media và từ chối symlink. `normalized/` phải sinh ra đúng từ
 `exports/after` (giảng viên chạy lại để đối chiếu).
 
 ## 7. Rubric (100 điểm + bonus tối đa 20)
