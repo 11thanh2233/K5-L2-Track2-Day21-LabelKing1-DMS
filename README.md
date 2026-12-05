@@ -15,6 +15,9 @@ khuôn mặt, kiểm tra chất lượng trước khi release).
 | [BLOCKERS.md](BLOCKERS.md) | những gì chưa thể nghiệm thu và vì sao |
 | [TEST_RESULTS.md](TEST_RESULTS.md) | kết quả test/rehearsal đã chạy thật |
 
+Repo gốc: https://github.com/VinUni-AI20k/K5-Track2-Day21-DMS. Mỗi nhóm fork thành repo public của nhóm và nộp bài
+bằng repo đó (STUDENT_LAB.md mục 2, 6).
+
 Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và chấm tự động nằm ở repo riêng **day21-dms-lab-coach**
 (không phát cho học viên).
 
@@ -23,7 +26,7 @@ Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và ch
 | Bạn là | Đọc | Việc đầu tiên |
 |---|---|---|
 | Học viên | [STUDENT_LAB.md](STUDENT_LAB.md) | fork repo này thành repo **public** của nhóm (nộp bài bằng repo đó), cài CVAT trên máy mình, nhận `day21-gXX-package.zip`, giải nén ở gốc repo, làm theo mục 2–6 |
-| Giảng viên (demo) | [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | clone cả repo coach bên cạnh, `python -m coach.demo_build` (render media demo), rồi `demo preflight` / `provision` |
+| Giảng viên (demo) | [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | clone repo này vào `day21-dms-lab/` và repo coach (private) vào `day21-dms-lab-coach/` cạnh nhau, `python -m coach.demo_build` (render media demo), rồi `demo preflight` / `provision` |
 | Giảng viên (dữ liệu thật) | [demo/REAL_MEDIA_RUNBOOK.md](demo/REAL_MEDIA_RUNBOOK.md), [demo/REAL_CLASS_SCRIPT.md](demo/REAL_CLASS_SCRIPT.md) | root private `../instructor_private/demo`, `demo verify-real` |
 | Lab coach | README của repo **day21-dms-lab-coach** | phát gói nhóm có sẵn, chấm bài |
 

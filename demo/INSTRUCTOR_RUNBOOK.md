@@ -22,7 +22,8 @@ Lớp bắt đầu ở checkpoint `review_ready` (cấu hình `demo.class_start_
 
 ## 0. Trước buổi học (tối hôm trước, khoảng 15 phút máy chạy + 15 phút xem lại)
 
-Cần cả hai repo đặt cạnh nhau (`day21-dms-lab/` và `day21-dms-lab-coach/`), đã kích hoạt venv. Media demo
+Cần cả hai repo đặt cạnh nhau (`day21-dms-lab/` và `day21-dms-lab-coach/`, clone đúng tên thư mục này; repo coach là
+private, giảng viên được mời), đã kích hoạt venv. Media demo
 (`demo/media/`) không nằm trong git: render một lần trên máy giảng viên bằng repo coach (lệnh này tự chạy luôn
 `demo prepare`). Sau đó chạy mọi lệnh từ thư mục gốc repo học viên:
 
