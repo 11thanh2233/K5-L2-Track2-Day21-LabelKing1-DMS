@@ -101,9 +101,9 @@ REVIEW_FLAG, MULTIPLE_DRIVER, EXPORT_COVERAGE, EXPORT_CONFLICT, DELETED_FRAME`. 
 
 ```text
 config/        lab.yaml, taxonomy.v1.1.yaml, skeleton50.yaml, cvat_*_labels.json (sinh), sources.example.yaml
-dms_lab/       CLI + synth, prepare, cvat_api/adapter/build/xml, normalize, base_checks, report, metrics, qc, demo
+dms_lab/       CLI + truth (cấu trúc dữ liệu), prepare, cvat_api/adapter/build/xml, normalize, base_checks, report, metrics, qc, demo
                student_extensions/ (giao diện bonus, không có thuật toán)
-demo/          gói demo giảng viên: config, timeline, manifests, snapshots, offline, expected, runbook (runs/ bị ignore)
+demo/          gói demo giảng viên: config, manifests, snapshots, offline, expected, runbook (runs/ bị ignore)
 fixtures/      fixture tổng hợp public + expected
 tests/         T01–T05, T09–T17, T20–T21, T24–T26 + unit; test live bật bằng DMS_LIVE=1
 scripts/       ui_smoke_qc01.py, ui_show_check.py, prelabel_mediapipe.py

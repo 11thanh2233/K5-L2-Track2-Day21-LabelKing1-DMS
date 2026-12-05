@@ -56,7 +56,7 @@ cases:
     face_uid: face-demo-drv
     rule_id: null
     expected_observation: "Both eyes closed 150..240 (91 frames = 3.033 s). Keyframe eyes_closed_event=true at 150, false at 241. Blink 100..103 is closed but event=false. Yawn 260..300. Lap look 305..334 (head down, gaze other: NOT phone). Phone 340..399. Outside 410..419. Mask 420..449. Hand over right eye 450..459. Closure 466..479 runs to the clip end."
-    evidence_ref: demo/timelines/demo-vid01.yaml
+    evidence_ref: demo/snapshots/review_ready (state track of demo-vid01)
     expected_action: "Set mutable attributes on keyframes; true at start, false at end+1; unknown is not false."
   - case_id: TIME-01
     slide_pages: [30, 31, 32]
