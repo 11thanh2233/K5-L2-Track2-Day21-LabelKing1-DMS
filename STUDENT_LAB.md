@@ -11,22 +11,25 @@ kiểm tra, review có bằng chứng, đo đồng thuận, quyết định QC) 
 Một hệ thống giám sát tài xế (DMS) cần dữ liệu có nhãn đáng tin: trạng thái mắt/miệng/đầu/hướng nhìn theo từng frame,
 các sự kiện `yawn`, `eyes_closed`, `phone`, và 50 điểm mốc khuôn mặt. Nhóm bạn đóng vai một đội gán nhãn:
 
-1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT (4 ảnh mỗi clip, ảnh nào cũng là ca khó);
-2. một thành viên khác gán **độc lập** lại clip c1 và 4 ảnh của nó để đo mức đồng thuận;
+1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT: mỗi clip 3 ảnh tổng hợp (đều là ca khó) và 1 ảnh mặt
+   người thật từ dataset công khai WFLW (che khuất, nghiêng mạnh hoặc ánh sáng xấu);
+2. một thành viên khác gán **độc lập** lại clip c1 và 3 ảnh tổng hợp của nó để đo mức đồng thuận;
 3. chạy kiểm tra tự động, xem lại từng flag trên CVAT, sửa lỗi thật, kiểm tra lại;
 4. đưa ra quyết định **Release / Hold / Rework** có số liệu và lý do.
 
-Dữ liệu là clip tổng hợp: tài xế hoạt hình, không có người thật. Nhãn đúng được định nghĩa bởi guideline bên dưới,
-không phải bởi một model. Giảng viên giữ đáp án (gold); bạn không xem được gold trước khi nộp.
+Video và 9 ảnh là dữ liệu tổng hợp: tài xế hoạt hình, không có người thật. 3 ảnh còn lại là ảnh thật từ WFLW (mục 4.4).
+Nhãn đúng được định nghĩa bởi guideline bên dưới, không phải bởi một model. Giảng viên giữ đáp án (gold); bạn không
+xem được gold trước khi nộp.
 
 ## 2. Bạn nhận được gì
 
 * `day21-gXX-package.zip`: giải nén ở thư mục gốc repo, tạo `data/manifests/` (clips, frame map, task/job ID của
-  nhóm), `data/prepared/` (3 clip + 12 ảnh anchor) và `data/README_day21-gXX.md` (ghi `driver_id` của nhóm).
+  nhóm), `data/prepared/` (3 clip + 12 ảnh anchor), `data/README_day21-gXX.md` (ghi `driver_id` của nhóm) và
+  `data/ATTRIBUTION.md` (nguồn và giấy phép ảnh thật).
 * Tài khoản CVAT và 6 task tiền tố `day21-gXX`:
-  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (12 ảnh, chia sẵn 3 job: job 1 = 4 ảnh của c1,
-  job 2 = c2, job 3 = c3), và hai task overlap `day21-gXX-state-gXX-c1-r2`, `day21-gXX-landmark-images-r2` (4 ảnh)
-  cho người gán độc lập.
+  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (12 ảnh, chia sẵn 3 job: job 1 = 3 ảnh của c1 + ảnh
+  thật `gXX-c1w_wflw_*.jpg`, job 2 = c2 + `c2w`, job 3 = c3 + `c3w`), và hai task overlap `day21-gXX-state-gXX-c1-r2`,
+  `day21-gXX-landmark-images-r2` (3 ảnh) cho người gán độc lập.
 * Bộ công cụ `dms_lab` (repo này): `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
 
@@ -45,10 +48,10 @@ python -m pytest -q
 
 | Vai | Việc | Ước tính |
 |---|---|---|
-| Annotator A | clip c1 (task state) + job 1 của task landmark (4 ảnh của c1) | ≈ 1 giờ |
-| Annotator B | clip c2 + job 2 (4 ảnh) | ≈ 1 giờ |
-| Annotator C | clip c3 + job 3 (4 ảnh) | ≈ 1 giờ |
-| Annotator độc lập | task `-r2`: clip c1 + 4 ảnh, **không xem** bản của annotator A trước khi xong | ≈ 1 giờ |
+| Annotator A | clip c1 (task state) + job 1 của task landmark (3 ảnh tổng hợp + 1 ảnh thật) | ≈ 1 giờ |
+| Annotator B | clip c2 + job 2 (3 + 1 ảnh) | ≈ 1 giờ |
+| Annotator C | clip c3 + job 3 (3 + 1 ảnh) | ≈ 1 giờ |
+| Annotator độc lập | task `-r2`: clip c1 + 3 ảnh tổng hợp, **không xem** bản của annotator A trước khi xong | ≈ 1 giờ |
 | Reviewer / adjudicator | xem từng flag trên CVAT, quyết định `confirmed` / `false_positive` / `unresolved`, phân xử bất đồng giữa 2 người gán c1 | ≈ 45 phút |
 | Data engineer / QC | export, `normalize`, `check`, `compare`, phiếu QC | ≈ 30 phút |
 | Report | `report.md`, README, bảng đóng góp | ≈ 30 phút |
@@ -127,6 +130,24 @@ Trạng thái điểm:
 * Không xóa điểm, không đặt (0,0): điểm không quan sát được vẫn phải có, ở trạng thái `outside` + lý do.
 * Mắt nhắm / môi khép: mi trên và mi dưới trùng nhau là **hợp lệ**.
 * Dung sai chấm: visible ±5 px, occluded ±20 px theo từng trục; outside chỉ chấm trạng thái.
+
+### 4.4 Ảnh thật (WFLW)
+
+Mỗi job landmark có 1 ảnh thật, tên `gXX-cNw_wflw_<tên gốc>.jpg`, lấy nguyên bản từ dataset WFLW (dựng trên WIDER FACE).
+Ảnh chụp ngoài đời, không phải trong xe. Mục đích: luyện gán 50 điểm trên mặt người thật, nơi đường viền mi, môi và lông
+mày khó thấy hơn nhiều so với ảnh tổng hợp.
+
+* Gán **mặt lớn nhất** trong ảnh, giống hệt mục 4.3: box `face` với `role=driver`, `face_uid=<clip_id>-drv` (ví dụ
+  `g01-c1w-drv`), 7 cụm cùng một group, trái/phải theo ảnh.
+* Đặt `visible` / `occluded` / `outside` theo đúng guideline. Tóc, tay, kính, micro che thì `occluded` hoặc `outside`
+  kèm `visibility_reason`; `check` vẫn kiểm cấu trúc và số điểm visible tối thiểu như ảnh tổng hợp.
+* Chấm: chỉ chấm **vị trí điểm**, so với nhãn gốc của WFLW. Dung sai tính theo khoảng cách giữa hai khoé mắt ngoài
+  (điểm 14 và 26), vì mỗi ảnh có cỡ mặt khác nhau. WFLW không có trạng thái visible/occluded từng điểm, nên trạng thái
+  điểm trên ảnh thật không bị so với gold.
+* Nhãn gốc WFLW là công khai. Tra nhãn gốc thay vì tự gán là gian lận và không giúp bạn học được gì: phần ảnh thật chỉ
+  chiếm 2/100 điểm.
+* Giấy phép: ảnh chỉ dùng cho bài lab này. Không sửa, crop, đăng lại hay đưa lên dịch vụ ngoài (xem
+  `data/ATTRIBUTION.md`). Bài nộp không kèm ảnh, như mọi phần khác.
 
 ## 5. Quy trình bắt buộc
 
@@ -213,7 +234,7 @@ Không nộp video/ảnh, không nộp token, không đưa dữ liệu lên repo
 | Hạng mục | Điểm | Tiêu chí |
 |---|---:|---|
 | Nguồn, metadata, schema, ca khó | 10 | quyền/manifest 5, coverage/trace 5 |
-| Landmark | 30 | topology/ID/group 10, visibility 10, vị trí và xử lý ca khó 10 |
+| Landmark | 30 | topology/ID/group 10, visibility 10 (ảnh tổng hợp), vị trí và xử lý ca khó 10 (trong đó ảnh thật WFLW 2) |
 | State và event | 25 | state đúng 10, interval/threshold/unknown 10, đối chiếu export 5 |
 | QC | 25 | độc lập + phân xử 8, chỉ số/mẫu số trước/sau 8, review/fix có bằng chứng 9 |
 | Báo cáo và tái lập | 10 | cách chạy 4, phân tích hạn chế 4, đóng góp 2 |
