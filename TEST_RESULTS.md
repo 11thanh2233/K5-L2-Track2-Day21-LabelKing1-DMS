@@ -119,3 +119,19 @@ CVAT job per clip (`assignment.landmark_job_size`). The overlap replica covers c
 | Coach: `provision --groups g01` dry-run | 6 tasks; landmark task 12 images, `-r2` 4 images |
 
 Time estimates in `STUDENT_LAB.md` §3 are estimates, not measured on students.
+
+## Real faces with ground truth: LaPa (2026-12-06)
+
+Each landmark job now holds 3 synthetic hard cases and 1 real LaPa face (WFLW, chosen first, was withdrawn by its
+authors). Real faces are graded on position only (within 0.08 × inter-ocular distance); the dataset has no per-point
+visibility.
+
+| Check | Result |
+|---|---|
+| `python -m pytest -q` | 76 passed, 1 skipped |
+| `python -m dms_lab demo rehearse --mode offline` | PASS |
+| Student `prepare` + `preflight --cvat off` on regenerated g01 package | 3 clips CFR 30, 3 anchors per clip; 3 real-face stills present; 0 FAIL |
+| Coach: LaPa 106 → 50 mapping, 2,000 test faces | every ordering check 99.05–100 % |
+| Coach: hard-case coverage, same seed | 6/6 groups OK |
+| Coach: hidden tests | 20 passed |
+| Coach: grader on simulated g01 | good 96/96 auto (real faces 150/150 points), sloppy 59.56/96 |

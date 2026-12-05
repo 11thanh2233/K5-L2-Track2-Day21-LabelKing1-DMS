@@ -58,7 +58,7 @@ def run_preflight(cfg: LabConfig, *, cvat: str = "auto", manifest_dir: Path | No
                     pr0 = Path(prepared) if prepared else cfg.resolve(cfg.get("paths.prepared"))
                     imgs = [x for x in man.frame_map if x["clip_id"] == cid and x.get("image_name")]
                     ok = len(imgs) == int(c["frame_count"]) and all((pr0 / "anchors" / x["image_name"]).exists() for x in imgs)
-                    _chk(r, f"stills {cid}: {len(imgs)} calibration image(s) present", PASS if ok else FAIL)
+                    _chk(r, f"stills {cid}: {len(imgs)} still image(s) present", PASS if ok else FAIL)
                     continue
                 dur = int(c["frame_count"]) * int(c["fps_den"]) / int(c["fps_num"])
                 lo, hi = m.get("min_duration_s", 12), m.get("max_duration_s", 20)

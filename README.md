@@ -22,8 +22,8 @@ Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và ch
 
 Video và phần lớn ảnh trong lab là **tổng hợp**: một tài xế hoạt hình do nhóm giảng dạy render sẵn và phát trong gói của
 nhóm, không có người thật, `modality=synthetic_rgb` hoặc `simulated_gray` (không bao giờ gọi là NIR). Nhờ vậy gold chính
-xác tuyệt đối và được phép phân phối. Mỗi nhóm có thêm 3 ảnh mặt người thật nguyên bản từ dataset công khai **WFLW**
-(dựng trên WIDER FACE, CC BY-NC-ND 4.0), kèm `data/ATTRIBUTION.md`; chỉ dùng trong bài lab, không sửa, không phát lại.
+xác tuyệt đối và được phép phân phối. Mỗi nhóm có thêm 3 ảnh mặt người thật nguyên bản từ dataset công khai **LaPa**
+(giấy phép: phi thương mại, cho phép giảng dạy), kèm `data/ATTRIBUTION.md`; chỉ dùng trong bài lab, không phát lại.
 Repo không chứa và không tự tải dữ liệu khuôn mặt thật. Manifest `clips.csv` bắt buộc có `license_id` và
 `permission_ref`; thiếu quyền → `NO_PERMISSION` (blocker). Không commit `.env`, phiếu đồng ý hay tên thật.
 

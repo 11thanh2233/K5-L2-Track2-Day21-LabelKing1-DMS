@@ -12,12 +12,12 @@ Một hệ thống giám sát tài xế (DMS) cần dữ liệu có nhãn đáng
 các sự kiện `yawn`, `eyes_closed`, `phone`, và 50 điểm mốc khuôn mặt. Nhóm bạn đóng vai một đội gán nhãn:
 
 1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT: mỗi clip 3 ảnh tổng hợp (đều là ca khó) và 1 ảnh mặt
-   người thật từ dataset công khai WFLW (che khuất, nghiêng mạnh hoặc ánh sáng xấu);
+   người thật từ dataset công khai LaPa (quay nghiêng, bị che hoặc há miệng/biểu cảm mạnh);
 2. một thành viên khác gán **độc lập** lại clip c1 và 3 ảnh tổng hợp của nó để đo mức đồng thuận;
 3. chạy kiểm tra tự động, xem lại từng flag trên CVAT, sửa lỗi thật, kiểm tra lại;
 4. đưa ra quyết định **Release / Hold / Rework** có số liệu và lý do.
 
-Video và 9 ảnh là dữ liệu tổng hợp: tài xế hoạt hình, không có người thật. 3 ảnh còn lại là ảnh thật từ WFLW (mục 4.4).
+Video và 9 ảnh là dữ liệu tổng hợp: tài xế hoạt hình, không có người thật. 3 ảnh còn lại là ảnh thật từ LaPa (mục 4.4).
 Nhãn đúng được định nghĩa bởi guideline bên dưới, không phải bởi một model. Giảng viên giữ đáp án (gold); bạn không
 xem được gold trước khi nộp.
 
@@ -28,7 +28,7 @@ xem được gold trước khi nộp.
   `data/ATTRIBUTION.md` (nguồn và giấy phép ảnh thật).
 * Tài khoản CVAT và 6 task tiền tố `day21-gXX`:
   `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (12 ảnh, chia sẵn 3 job: job 1 = 3 ảnh của c1 + ảnh
-  thật `gXX-c1w_wflw_*.jpg`, job 2 = c2 + `c2w`, job 3 = c3 + `c3w`), và hai task overlap `day21-gXX-state-gXX-c1-r2`,
+  thật `gXX-c1r_lapa_*.jpg`, job 2 = c2 + `c2r`, job 3 = c3 + `c3r`), và hai task overlap `day21-gXX-state-gXX-c1-r2`,
   `day21-gXX-landmark-images-r2` (3 ảnh) cho người gán độc lập.
 * Bộ công cụ `dms_lab` (repo này): `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
@@ -131,23 +131,25 @@ Trạng thái điểm:
 * Mắt nhắm / môi khép: mi trên và mi dưới trùng nhau là **hợp lệ**.
 * Dung sai chấm: visible ±5 px, occluded ±20 px theo từng trục; outside chỉ chấm trạng thái.
 
-### 4.4 Ảnh thật (WFLW)
+### 4.4 Ảnh thật (LaPa)
 
-Mỗi job landmark có 1 ảnh thật, tên `gXX-cNw_wflw_<tên gốc>.jpg`, lấy nguyên bản từ dataset WFLW (dựng trên WIDER FACE).
-Ảnh chụp ngoài đời, không phải trong xe. Mục đích: luyện gán 50 điểm trên mặt người thật, nơi đường viền mi, môi và lông
-mày khó thấy hơn nhiều so với ảnh tổng hợp.
+Mỗi job landmark có 1 ảnh thật, tên `gXX-cNr_lapa_<tên gốc>.jpg`, lấy nguyên bản từ dataset công khai LaPa (ảnh chụp
+đời thường, không phải trong xe). Mục đích: luyện gán 50 điểm trên mặt người thật, nơi viền mi, môi và lông mày khó
+thấy hơn nhiều so với ảnh tổng hợp. Ba ảnh của nhóm thuộc ba kiểu khó: job 1 mặt quay nghiêng, job 2 bị che (kính râm,
+tay, tóc, micro), job 3 há miệng hoặc biểu cảm mạnh.
 
-* Gán **mặt lớn nhất** trong ảnh, giống hệt mục 4.3: box `face` với `role=driver`, `face_uid=<clip_id>-drv` (ví dụ
-  `g01-c1w-drv`), 7 cụm cùng một group, trái/phải theo ảnh.
-* Đặt `visible` / `occluded` / `outside` theo đúng guideline. Tóc, tay, kính, micro che thì `occluded` hoặc `outside`
-  kèm `visibility_reason`; `check` vẫn kiểm cấu trúc và số điểm visible tối thiểu như ảnh tổng hợp.
-* Chấm: chỉ chấm **vị trí điểm**, so với nhãn gốc của WFLW. Dung sai tính theo khoảng cách giữa hai khoé mắt ngoài
-  (điểm 14 và 26), vì mỗi ảnh có cỡ mặt khác nhau. WFLW không có trạng thái visible/occluded từng điểm, nên trạng thái
-  điểm trên ảnh thật không bị so với gold.
-* Nhãn gốc WFLW là công khai. Tra nhãn gốc thay vì tự gán là gian lận và không giúp bạn học được gì: phần ảnh thật chỉ
+* Ảnh có thể có nhiều người. Chỉ gán **một** mặt: mặt có tâm gần điểm ghi trong bảng cuối `data/README_day21-gXX.md`.
+* Gán giống hệt mục 4.3: box `face` với `role=driver`, `face_uid=<clip_id>-drv` (ví dụ `g01-c1r-drv`), 7 cụm cùng một
+  group, trái/phải theo ảnh. Mặt quay nghiêng: điểm bên má bị khuất vẫn phải có, ở `occluded` (còn ước lượng được) hoặc
+  `outside` kèm `visibility_reason`.
+* Đặt `visible` / `occluded` / `outside` theo đúng guideline; `check` vẫn kiểm cấu trúc và số điểm visible tối thiểu.
+* Chấm: chỉ chấm **vị trí điểm**, so với nhãn gốc của LaPa. Một điểm tính đúng khi cách điểm gốc không quá 8 % khoảng
+  cách hai khoé mắt ngoài (điểm 14 và 26), vì mỗi ảnh có cỡ mặt khác nhau. LaPa không có trạng thái visible/occluded
+  từng điểm, nên trạng thái điểm trên ảnh thật không bị so với gold. Điểm `outside` hoặc thiếu tính là sai vị trí.
+* Nhãn gốc LaPa là công khai. Tra nhãn gốc thay vì tự gán là gian lận và không giúp bạn học được gì: phần ảnh thật chỉ
   chiếm 2/100 điểm.
-* Giấy phép: ảnh chỉ dùng cho bài lab này. Không sửa, crop, đăng lại hay đưa lên dịch vụ ngoài (xem
-  `data/ATTRIBUTION.md`). Bài nộp không kèm ảnh, như mọi phần khác.
+* Giấy phép: chỉ dùng cho bài lab (mục đích giảng dạy, phi thương mại). Không phát lại, không đưa lên repo public hay
+  dịch vụ ngoài (xem `data/ATTRIBUTION.md`). Bài nộp không kèm ảnh, như mọi phần khác.
 
 ## 5. Quy trình bắt buộc
 
@@ -234,7 +236,7 @@ Không nộp video/ảnh, không nộp token, không đưa dữ liệu lên repo
 | Hạng mục | Điểm | Tiêu chí |
 |---|---:|---|
 | Nguồn, metadata, schema, ca khó | 10 | quyền/manifest 5, coverage/trace 5 |
-| Landmark | 30 | topology/ID/group 10, visibility 10 (ảnh tổng hợp), vị trí và xử lý ca khó 10 (trong đó ảnh thật WFLW 2) |
+| Landmark | 30 | topology/ID/group 10, visibility 10 (ảnh tổng hợp), vị trí và xử lý ca khó 10 (trong đó ảnh thật LaPa 2) |
 | State và event | 25 | state đúng 10, interval/threshold/unknown 10, đối chiếu export 5 |
 | QC | 25 | độc lập + phân xử 8, chỉ số/mẫu số trước/sau 8, review/fix có bằng chứng 9 |
 | Báo cáo và tái lập | 10 | cách chạy 4, phân tích hạn chế 4, đóng góp 2 |
