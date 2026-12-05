@@ -341,7 +341,7 @@ def d_gates(root: Path, rep: dict, rgates: dict) -> dict:
     out["D01"] = PASS if rgates["R02"]["status"] == PASS and review.get("reviewed_by") else (PENDING if rgates["R02"]["status"] == PASS else FAIL)
     for d, k in (("D02", "D02_isolation"), ("D03", "D03_roundtrip"), ("D06", "D06_qc_live"), ("D07", "D07_reset")):
         out[d] = PASS if live.get(k, {}).get("pass") is True else (BLOCKED if not live else FAIL)
-    out["D02"] = PENDING if out["D02"] == PASS else out["D02"]  # student permission check is manual
+    # D02: students never get accounts on the demo server (each student runs their own CVAT), so the automatic part is the gate.
     out["D04"] = _d04(root)
     pt = rep.get("pytest", {})
     out["D05"] = PASS if pt.get("exit_code") == 0 else (PENDING if pt.get("exit_code") is None else FAIL)
@@ -445,7 +445,7 @@ def verify_real(root: Path, apply: bool = False, cfg_path: Path | None = None, l
         "Drive&Act licence is research-only; classroom display approved by the instructor in session, confirm institutional policy.",
         "VinUni stills: source fps unknown, so the VinUni sequences are used only as calibration stills (no temporal claims).",
         "NOT_COVERED_REAL: " + ", ".join(cfg.get("demo.not_covered_real") or []),
-        "Show-style demo: no live annotation by the instructor; hands-on UI work is student exploration. Show rehearsal is signed in reference/review.yaml (R09); student-account permission check stays manual (D02).",
+        "Show-style demo: no live annotation by the instructor; hands-on UI work is student exploration. Show rehearsal is signed in reference/review.yaml (R09); students use their own CVAT, so D02 is the automatic isolation check only.",
         "Only macOS tested; Windows/Linux not run.",
     ]
     rep["finished_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

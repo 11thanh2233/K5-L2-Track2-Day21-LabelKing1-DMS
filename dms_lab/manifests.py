@@ -55,14 +55,16 @@ class Manifest:
         return {r["image_name"]: r for r in self.frame_map if r.get("image_name")}
 
     def clip_for_task(self, task_id: int | None, task_name: str) -> str | None:
-        if task_id is not None:
-            ids = {r["clip_id"] for r in self.frame_map if r.get("task_id") and not r.get("image_name") and str(task_id) == r["task_id"]}
-            if len(ids) == 1:
-                return ids.pop()
+        """Task name first (create-tasks names tasks '<prefix>-state-<clip_id>[-rN]'): exports from several members'
+        CVAT servers are merged, and task IDs from different servers collide. The task ID in frame_map is only a fallback."""
         base = re.sub(r"-r\d+$", "", task_name or "")
         for cid in sorted(self.clips, key=len, reverse=True):
             if base.endswith(f"-state-{cid}"):
                 return cid
+        if task_id is not None:
+            ids = {r["clip_id"] for r in self.frame_map if r.get("task_id") and not r.get("image_name") and str(task_id) == r["task_id"]}
+            if len(ids) == 1:
+                return ids.pop()
         return None
 
 

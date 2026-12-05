@@ -20,6 +20,70 @@ from .prepare import anchor_name
 PREFIX_RE = re.compile(r"^day21-(demo(-real)?|g\d{2})$")
 
 
+def landmark_task_name(prefix: str, clip_id: str, replica: int = 1) -> str:
+    return f"{prefix}-landmark-{clip_id}" + (f"-r{replica}" if replica > 1 else "")
+
+
+def resolve_clips(man, wanted: str) -> list[str]:
+    """'all' or a comma list of clip ids; short ids ('c1') match '<group>-c1'. Unknown id -> ValueError (fail closed)."""
+    video = [c for c in man.clips if not man.clips[c]["source_uri"].startswith("stills:")]
+    if wanted.strip() == "all":
+        return video
+    out = []
+    for w in (s.strip() for s in wanted.split(",") if s.strip()):
+        hit = [c for c in video if c == w or c.endswith("-" + w)]
+        if len(hit) != 1:
+            raise ValueError(f"clip '{w}' not found among video clips {video}")
+        out.append(hit[0])
+    return out
+
+
+def plan_member_tasks(cfg: LabConfig, manifest_dir: Path, prepared: Path, clips: str, replica: int = 1) -> dict:
+    """Per-member plan for a personal CVAT: for each chosen clip one state task + one landmark task with that clip's images
+    (its synthetic anchors + the real still clip '<clip_id>r'). replica=2: only the overlap clip, its first N synthetic anchors.
+    The default prefix day21-g00 is replaced by the group of the clip ids (g01-c1 -> day21-g01)."""
+    if replica not in (1, 2):
+        raise ValueError("replica must be 1 or 2")
+    man = load_manifest(manifest_dir)
+    if man.errors:
+        raise ValueError("manifest invalid: " + "; ".join(man.errors))
+    chosen = resolve_clips(man, clips)
+    prefix = cfg.get("cvat.prefix")
+    groups = {m.group(1) for c in chosen if (m := re.match(r"^(g\d{2})-", c))}
+    if prefix == "day21-g00" and len(groups) == 1:
+        prefix = f"day21-{groups.pop()}"
+    if not PREFIX_RE.match(prefix or ""):
+        raise ValueError(f"cvat.prefix '{prefix}' must be day21-demo or day21-gXX")
+    overlap_clip = cfg.get("assignment.overlap_clip")
+    if overlap_clip == "auto":
+        overlap_clip = next((c for c in man.clips if not man.clips[c]["source_uri"].startswith("stills:")), None)
+    overlap_n = int(cfg.get("assignment.overlap_anchors", 6) or 0)
+    if replica == 2:
+        if not overlap_n or overlap_clip is None:
+            raise ValueError("no overlap replica configured (assignment.overlap_clip / overlap_anchors)")
+        if chosen != [overlap_clip]:
+            raise ValueError(f"replica 2 exists only for the overlap clip {overlap_clip}: use --clips {overlap_clip} --replica 2")
+    anchors = sorted((r for r in man.frame_map if r.get("image_name")), key=lambda r: (r["clip_id"], int(r["source_frame"])))
+    tasks = []
+    for cid in chosen:
+        own = [a for a in anchors if a["clip_id"] == cid]
+        stills = [a for a in anchors if a["clip_id"] == cid + "r"]
+        if replica == 2:
+            imgs, suffix = own[:overlap_n], "-r2"
+        else:
+            imgs, suffix = own + stills, ""
+        tasks.append({"name": f"{prefix}-state-{cid}{suffix}", "project": f"{prefix}-state", "type": "state", "clip_id": cid,
+                      "files": [str(prepared / f"{cid}.mp4")], "replica": replica})
+        if imgs:
+            tasks.append({"name": landmark_task_name(prefix, cid, replica), "project": f"{prefix}-landmark", "type": "landmark",
+                          "clip_id": cid, "files": [str(prepared / "anchors" / r["image_name"]) for r in imgs], "replica": replica})
+    video = [c for c in man.clips if not man.clips[c]["source_uri"].startswith("stills:")]
+    unassigned = [a["image_name"] for a in anchors if a["clip_id"] not in video and a["clip_id"][:-1] not in video]
+    missing = [f for t in tasks for f in t["files"] if not Path(f).exists()]
+    return {"prefix": prefix, "projects": [f"{prefix}-state", f"{prefix}-landmark"], "tasks": tasks, "missing_files": missing,
+            "unassigned_images": unassigned, "scope_marker": cfg.get("cvat.scope_marker")}
+
+
 def plan_tasks(cfg: LabConfig, manifest_dir: Path, prepared: Path) -> dict:
     prefix = cfg.get("cvat.prefix")
     if not PREFIX_RE.match(prefix or ""):
@@ -139,17 +203,28 @@ def verify_task_media(c: CvatClient, task: dict, t: dict, max_diff: float = 40.0
 
 
 def record_ids(result: dict, manifest_dir: Path, cfg: LabConfig, group_id: str, update_frame_map: bool = True) -> None:
-    """Write tasks.json, fill task_id/task_frame into frame_map.csv and write assignments.csv."""
+    """Write tasks.json, fill task_id/task_frame into frame_map.csv and write assignments.csv.
+
+    Tasks already in tasks.json for the SAME CVAT host are kept unless re-created under the same name (members who
+    run create-tasks once per clip on one machine). A tasks.json from another host is replaced.
+    """
     man = load_manifest(manifest_dir)
-    (manifest_dir / "tasks.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    tj_path = manifest_dir / "tasks.json"
+    if tj_path.exists():
+        old = json.loads(tj_path.read_text(encoding="utf-8"))
+        if old.get("host") == result.get("host") and old.get("prefix") == result.get("prefix"):
+            names = {t["name"] for t in result["tasks"]}
+            result = {**result, "tasks": [t for t in old.get("tasks", []) if t["name"] not in names] + result["tasks"],
+                      "projects": {**old.get("projects", {}), **result["projects"]}}
+    tj_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     rows = man.frame_map
     by_clip_task = {t["clip_id"]: t for t in result["tasks"] if t["type"] == "state" and t["replica"] == 1}
-    lm = next((t for t in result["tasks"] if t["type"] == "landmark" and t["replica"] == 1), None)
-    order = {n: i for i, n in enumerate(lm["frame_names"])} if lm else {}
+    order = {n: (t["task_id"], i) for t in result["tasks"] if t["type"] == "landmark" and int(t["replica"]) == 1
+             for i, n in enumerate(t["frame_names"])}
     for r in rows:
         if r.get("image_name"):
             if r["image_name"] in order:
-                r["task_id"], r["task_frame"] = lm["task_id"], order[r["image_name"]]
+                r["task_id"], r["task_frame"] = order[r["image_name"]]
         elif r["clip_id"] in by_clip_task:
             r["task_id"] = by_clip_task[r["clip_id"]]["task_id"]
     if update_frame_map:

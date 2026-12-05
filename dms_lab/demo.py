@@ -597,7 +597,7 @@ def _rehearse_live(root: Path, cfg, run: Path, expected: dict, log) -> dict:
     again = apply_tasks(cfg, plan, man_dir, c, log=lambda *_: None)
     same_ids = sorted(t["task_id"] for t in again["tasks"]) == sorted(t["task_id"] for t in tj["tasks"])
     names_ok = all(t["name"].startswith("day21-demo-") for t in again["tasks"])
-    gates["D02_isolation"] = {"pass": same_ids and names_ok, "detail": f"re-provision reused ids={same_ids}; student permission check is MANUAL"}
+    gates["D02_isolation"] = {"pass": same_ids and names_ok, "detail": f"re-provision reused ids={same_ids}; no student accounts on the demo server (students use their own CVAT)"}
     # backup current state
     pre = demo_reset(root, "corrected", apply=False, config=None, log=lambda *_: None, client=c)
     backup = root / "backups" / f"{now_tag()}-pre-rehearsal"

@@ -19,3 +19,10 @@ demo/backups/
 demo/manifests/assignments.csv
 instructor_private/
 *.task
+
+# group package and everything derived from it: never commit (LaPa licence: no redistribution; other groups must not see it)
+/data/
+/qc/
+/submission/
+submission.zip
+day21-g*-package.zip

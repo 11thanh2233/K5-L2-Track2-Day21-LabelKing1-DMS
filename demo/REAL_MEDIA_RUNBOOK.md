@@ -97,8 +97,9 @@ Kịch bản 60 phút, lệnh và đáp án: **[REAL_CLASS_SCRIPT.md](REAL_CLASS
 
 `verify-real --apply` (2026-12-06, CVAT 2.75.1), sau khi giảng viên duyệt state (R05):
 - PASS: R01–R08; D01, D03–D08, D10.
-- PENDING_MANUAL: R09/D09 (xem lại bộ ảnh show trên máy dạy, ký `show_rehearsal_by/at`) và D02 (kiểm lại quyền
-  tài khoản học viên nếu đổi organization hoặc giao job).
+- PENDING_MANUAL lúc đó: R09/D09 (đã ký sau đó, 2026-12-06) và D02 (kiểm quyền tài khoản học viên).
+- Từ 2026-12-06 học viên dùng CVAT trên máy mình, không có tài khoản trên CVAT demo: D02 chỉ còn phần tự động.
+  Chạy lại `verify-real --apply` để cập nhật trạng thái tổng.
 
-Trạng thái tổng là **PENDING_MANUAL**, chưa phải LIVE_READY. Chi tiết nằm trong `REAL_DEMO_VALIDATION.md` của root
+Trạng thái tổng ghi lần cuối là **PENDING_MANUAL**; chưa gọi LIVE_READY khi chưa chạy lại `verify-real --apply`. Chi tiết nằm trong `REAL_DEMO_VALIDATION.md` của root
 private.

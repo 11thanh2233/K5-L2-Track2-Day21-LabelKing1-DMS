@@ -11,7 +11,7 @@ kiểm tra, review có bằng chứng, đo đồng thuận, quyết định QC) 
 Một hệ thống giám sát tài xế (DMS) cần dữ liệu có nhãn đáng tin: trạng thái mắt/miệng/đầu/hướng nhìn theo từng frame,
 các sự kiện `yawn`, `eyes_closed`, `phone`, và 50 điểm mốc khuôn mặt. Nhóm bạn đóng vai một đội gán nhãn:
 
-1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT: mỗi clip 3 ảnh tổng hợp (đều là ca khó) và 1 ảnh mặt
+1. gán nhãn 3 clip (16 s, 30 fps) và 12 ảnh landmark trên CVAT chạy ở máy mỗi người: mỗi clip 3 ảnh tổng hợp (đều là ca khó) và 1 ảnh mặt
    người thật từ dataset công khai LaPa (quay nghiêng, bị che hoặc há miệng/biểu cảm mạnh);
 2. một thành viên khác gán **độc lập** lại clip c1 và 3 ảnh tổng hợp của nó để đo mức đồng thuận;
 3. chạy kiểm tra tự động, xem lại từng flag trên CVAT, sửa lỗi thật, kiểm tra lại;
@@ -23,37 +23,53 @@ xem được gold trước khi nộp.
 
 ## 2. Bạn nhận được gì
 
-* `day21-gXX-package.zip`: giải nén ở thư mục gốc repo, tạo `data/manifests/` (clips, frame map, task/job ID của
-  nhóm), `data/prepared/` (3 clip + 12 ảnh anchor), `data/README_day21-gXX.md` (ghi `driver_id` của nhóm) và
-  `data/ATTRIBUTION.md` (nguồn và giấy phép ảnh thật).
-* Tài khoản CVAT và 6 task tiền tố `day21-gXX`:
-  `day21-gXX-state-gXX-c1..c3` (video), `day21-gXX-landmark-images` (12 ảnh, chia sẵn 3 job: job 1 = 3 ảnh của c1 + ảnh
-  thật `gXX-c1r_lapa_*.jpg`, job 2 = c2 + `c2r`, job 3 = c3 + `c3r`), và hai task overlap `day21-gXX-state-gXX-c1-r2`,
-  `day21-gXX-landmark-images-r2` (3 ảnh) cho người gán độc lập.
-* Bộ công cụ `dms_lab` (repo này): `normalize`, `check`, `compare`, `qc`.
+* `day21-gXX-package.zip` (giảng viên gửi qua kênh của lớp): giải nén ở thư mục gốc repo, tạo `data/manifests/` (clips,
+  frame map), `data/prepared/` (3 clip + 12 ảnh anchor), `data/README_day21-gXX.md` (ghi `driver_id` của nhóm, mặt cần
+  gán trong ảnh thật) và `data/ATTRIBUTION.md` (nguồn và giấy phép ảnh thật). Gói không có task ID: mỗi người tự tạo task.
+* Bộ công cụ `dms_lab` (repo này): `create-tasks`, `export`, `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
 
-Khởi động:
+Repo của nhóm: một người tạo repo **private** từ repo này (GitHub: "Use this template" hoặc import, rồi chọn Private) và
+mời các thành viên. **Không** dùng nút Fork của một repo public: fork của repo public luôn là public, ai cũng xem được.
+`data/`, `exports/`, `work/`, `reports/`, `qc/` và `submission/` đã nằm trong `.gitignore`. Không commit chúng, kể cả
+trong repo private: ảnh LaPa không được phát lại, và nhóm khác không được thấy nhãn của nhóm bạn. Chia sẻ zip export qua
+kênh riêng của nhóm.
+
+Mỗi thành viên, trên máy mình:
 
 ```bash
+# CVAT 2.75.1 chạy cục bộ (Docker Compose, http://localhost:8080), tạo một tài khoản cho mình
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-cp .env.example .env                                      # điền CVAT_HOST + CVAT_TOKEN (hoặc user/password)
+cp .env.example .env                                      # CVAT_HOST=http://localhost:8080 + CVAT_TOKEN (hoặc user/password)
+unzip day21-gXX-package.zip                               # ở gốc repo
 python -m dms_lab preflight --config config/lab.yaml
 python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
 python -m pytest -q
 ```
 
+Tạo task cho phần việc của bạn (mục 3). Luôn chạy dry-run trước, đọc danh sách task, rồi mới `--apply`:
+
+```bash
+python -m dms_lab create-tasks --clips c1                 # annotator A (B: c2, C: c3) — dry-run
+python -m dms_lab create-tasks --clips c1 --apply         # tạo day21-gXX-state-gXX-c1 + day21-gXX-landmark-gXX-c1 (4 ảnh)
+python -m dms_lab create-tasks --clips c1 --replica 2 --apply   # chỉ người gán độc lập: ...-c1-r2 (video + 3 ảnh tổng hợp)
+```
+
+Tiền tố `day21-gXX` lấy từ mã clip trong gói. Chạy lại không tạo trùng. ID task được ghi vào
+`data/manifests/tasks.json` trên máy bạn. Một người làm nhiều phần trên cùng máy thì chạy `create-tasks` nhiều lần,
+các task được gộp vào cùng một `tasks.json`.
+
 ## 3. Phân vai (luân phiên được, ghi rõ trong README)
 
 | Vai | Việc | Ước tính |
 |---|---|---|
-| Annotator A | clip c1 (task state) + job 1 của task landmark (3 ảnh tổng hợp + 1 ảnh thật) | ≈ 1 giờ |
-| Annotator B | clip c2 + job 2 (3 + 1 ảnh) | ≈ 1 giờ |
-| Annotator C | clip c3 + job 3 (3 + 1 ảnh) | ≈ 1 giờ |
-| Annotator độc lập | task `-r2`: clip c1 + 3 ảnh tổng hợp, **không xem** bản của annotator A trước khi xong | ≈ 1 giờ |
+| Annotator A | `create-tasks --clips c1`: clip c1 (task state) + task landmark của c1 (3 ảnh tổng hợp + 1 ảnh thật) | ≈ 1 giờ |
+| Annotator B | `--clips c2`: clip c2 + task landmark của c2 (3 + 1 ảnh) | ≈ 1 giờ |
+| Annotator C | `--clips c3`: clip c3 + task landmark của c3 (3 + 1 ảnh) | ≈ 1 giờ |
+| Annotator độc lập | `--clips c1 --replica 2`: clip c1 + 3 ảnh tổng hợp, **không xem** bản của annotator A trước khi xong | ≈ 1 giờ |
 | Reviewer / adjudicator | xem từng flag trên CVAT, quyết định `confirmed` / `false_positive` / `unresolved`, phân xử bất đồng giữa 2 người gán c1 | ≈ 45 phút |
-| Data engineer / QC | export, `normalize`, `check`, `compare`, phiếu QC | ≈ 30 phút |
+| Data engineer / QC | gom zip export của cả nhóm, `normalize`, `check`, `compare`, phiếu QC | ≈ 30 phút |
 | Report | `report.md`, README, bảng đóng góp | ≈ 30 phút |
 
 Nhóm 4 người: ba người gán A/B/C, người thứ tư gán bản độc lập; sau khi gán xong, mỗi người nhận thêm một vai
@@ -63,7 +79,8 @@ Gợi ý lịch (tính từ lúc bắt đầu):
 
 | Thời điểm | Việc |
 |---|---|
-| 0:00–0:15 | cài đặt, `preflight`, đọc guideline mục 4, thử E1–E4 trên task của mình |
+| trước buổi làm | mỗi người cài CVAT cục bộ (Docker, tải image lần đầu có thể mất 15–30 phút) |
+| 0:00–0:15 | `preflight`, `create-tasks`, đọc guideline mục 4, thử E1–E4 trên task của mình |
 | 0:15–1:15 | gán nhãn song song (A, B, C và người gán độc lập) |
 | 1:15–1:35 | export lần 1, `normalize`, `check` |
 | 1:35–2:15 | review từng flag trên CVAT, sửa, Save, export lại, `check` lần 2 |
@@ -133,10 +150,10 @@ Trạng thái điểm:
 
 ### 4.4 Ảnh thật (LaPa)
 
-Mỗi job landmark có 1 ảnh thật, tên `gXX-cNr_lapa_<tên gốc>.jpg`, lấy nguyên bản từ dataset công khai LaPa (ảnh chụp
+Mỗi task landmark (một task cho mỗi clip) có 1 ảnh thật, tên `gXX-cNr_lapa_<tên gốc>.jpg`, lấy nguyên bản từ dataset công khai LaPa (ảnh chụp
 đời thường, không phải trong xe). Mục đích: luyện gán 50 điểm trên mặt người thật, nơi viền mi, môi và lông mày khó
-thấy hơn nhiều so với ảnh tổng hợp. Ba ảnh của nhóm thuộc ba kiểu khó: job 1 mặt quay nghiêng, job 2 bị che (kính râm,
-tay, tóc, micro), job 3 há miệng hoặc biểu cảm mạnh.
+thấy hơn nhiều so với ảnh tổng hợp. Ba ảnh của nhóm thuộc ba kiểu khó: ảnh của c1 mặt quay nghiêng, của c2 bị che (kính
+râm, tay, tóc, micro), của c3 há miệng hoặc biểu cảm mạnh.
 
 * Ảnh có thể có nhiều người. Chỉ gán **một** mặt: mặt có tâm gần điểm ghi trong bảng cuối `data/README_day21-gXX.md`.
 * Gán giống hệt mục 4.3: box `face` với `role=driver`, `face_uid=<clip_id>-drv` (ví dụ `g01-c1r-drv`), 7 cụm cùng một
@@ -153,22 +170,41 @@ tay, tóc, micro), job 3 há miệng hoặc biểu cảm mạnh.
 
 ## 5. Quy trình bắt buộc
 
+Mỗi người gán trên CVAT của máy mình. Zip export (annotations-only, không kèm ảnh) là thứ duy nhất đi giữa các máy. Tên
+zip là tên task (`day21-gXX-state-gXX-c1.zip`, `day21-gXX-landmark-gXX-c1.zip`…), nên gom zip của cả nhóm vào một
+thư mục không bị trùng.
+
 ```bash
-# 1. Sau khi gán xong lần 1: export annotations-only (không kèm ảnh) của MỌI task chính
-python -m dms_lab export --out exports/before            # hoặc export bằng UI: CVAT for video 1.1 / CVAT for images 1.1
-python -m dms_lab normalize --input exports/before --out work/before
+# 1. Mỗi annotator (A, B, C), gán xong lần 1, trên máy mình:
+python -m dms_lab export --out exports/before            # zip các task của mình (hoặc UI: CVAT for video 1.1 / CVAT for images 1.1, tắt "Save images")
+python -m dms_lab normalize --input exports/before --out work/before   # tự kiểm phần của mình; NOTE "not in these exports" là bình thường
 python -m dms_lab check --input work/before --out reports/before
-# 2. Reviewer mở reports/before/report.html, bấm link job/frame, xem bằng chứng, ghi quyết định vào qc/review_log.csv
+#    rồi gửi 2 zip trong exports/before/ cho data engineer qua kênh riêng của nhóm
+
+# 2. Data engineer: chép 6 zip của A, B, C vào exports/before/ trên máy mình (cần gói nhóm đã giải nén), rồi
+python -m dms_lab normalize --input exports/before --out work/before   # không được còn NOTE "not in these exports"
+python -m dms_lab check --input work/before --out reports/before
+
+# 3. Reviewer đọc reports/before/report.html (bản gộp), ghi quyết định vào qc/review_log.csv
 mkdir -p qc && cp reports/before/issues.csv qc/review_log.csv   # rồi điền status, reviewer, decision, evidence_ref
-# 3. Sửa trên CVAT, Save, export lại vào thư mục MỚI (không ghi đè)
+
+# 4. Annotator sở hữu clip (cột clip_id) sửa trên CVAT của mình, Save, export vào thư mục MỚI, gửi lại
 python -m dms_lab export --out exports/after
+#    data engineer gom 6 zip mới vào exports/after/ rồi
 python -m dms_lab normalize --input exports/after --out work/after
 python -m dms_lab check --input work/after --out reports/after
-# 4. Overlap: export task -r2, chuẩn hóa, đo đồng thuận trên phần chung
-python -m dms_lab export --replica 2 --out exports/overlap
+
+# 5. Overlap: người gán độc lập export bản -r2 và gửi; data engineer đo đồng thuận trên phần chung
+python -m dms_lab export --replica 2 --out exports/overlap      # máy người gán độc lập: 2 zip ...-c1-r2
 python -m dms_lab normalize --input exports/overlap --out work/overlap
 python -m dms_lab compare --ref work/after --pred work/overlap --intersect --out qc/agreement.json
 ```
+
+Link "open job/frame" trong `report.html` dùng `CVAT_HOST` và task ID của máy chạy `check`. Vì vậy:
+
+* report của chính annotator (bước 1) mở đúng task trên CVAT của người đó: dùng bản này để xem bằng chứng;
+* trong report gộp (bước 2), link chỉ đúng cho task trên máy của data engineer. Với clip khác, chuyển flag cho người sở
+  hữu clip, mở theo `clip_id` + frame (video) hoặc tên ảnh (landmark) trên CVAT của họ.
 
 `check` trả exit code 0 (không có blocker), 2 (có blocker — vẫn ghi report), 1 (lỗi chạy). Flag là **đề nghị kiểm tra**,
 không phải kết luận: `error` = vi phạm quy tắc, `review` = cần người xem. Thử trước với `fixtures/public/` (xem
@@ -228,7 +264,7 @@ Sau khi làm xong E6, xoá lỗi đã gieo (hoặc làm trên bản sao) trướ
 Đóng gói từ các thư mục đã chạy ở mục 5:
 
 ```bash
-mkdir -p submission/qc && cp -R data/manifests submission/manifest
+mkdir -p submission/qc && mkdir -p submission/manifest && cp data/manifests/clips.csv data/manifests/frame_map.csv submission/manifest/
 mkdir -p submission/exports && cp -R exports/before exports/after exports/overlap submission/exports/
 cp -R work/after submission/normalized
 cp -R reports/before submission/qc/before && cp -R reports/after submission/qc/after
@@ -240,8 +276,8 @@ cp qc/review_log.csv qc/agreement.json qc/qc_form.csv qc/qc_summary.json submiss
 ```text
 submission/
   README.md            # cách chạy lại (lệnh thật), phiên bản CVAT/dms_lab/guideline, bảng phân vai + đóng góp
-  manifest/            # đúng các file trong data/manifests (clips, frame_map, assignments, tasks.json)
-  exports/before/      # zip annotations-only lần 1 (task chính)
+  manifest/            # clips.csv, frame_map.csv của gói nhóm (task ID mỗi máy một khác: không cần nộp)
+  exports/before/      # 6 zip annotations-only lần 1 của cả nhóm (3 state + 3 landmark)
   exports/after/       # zip sau khi sửa
   exports/overlap/     # zip task -r2
   normalized/          # nội dung work/after (states, landmarks, faces, events, unknown, normalization_report.json)

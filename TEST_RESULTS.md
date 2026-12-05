@@ -135,3 +135,17 @@ visibility.
 | Coach: hard-case coverage, same seed | 6/6 groups OK |
 | Coach: hidden tests | 20 passed |
 | Coach: grader on simulated g01 | good 96/96 auto (real faces 150/150 points), sloppy 59.56/96 |
+
+## Students create their own CVAT tasks (2026-12-06)
+
+Each student forks into a private group repo, runs CVAT locally and creates the tasks of their own clip.
+
+| What | Command | Result |
+|---|---|---|
+| Unit tests | `python -m pytest -q` | **80 passed, 1 skipped** (adds per-member plan, `tasks.json` merge on one host / replace on another host with a fake CVAT client, name-first clip mapping) |
+| Per-member plan on the g01 package | `create-tasks --clips c1` / `--clips c1 --replica 2` / `--clips all` | c1: state + landmark task (3 synthetic + real `c1r`); r2: state + 3 synthetic images; `--clips c2 --replica 2` and `--clips c9` refused |
+| Merge of exports from several machines | coach `simulate` + `normalize` on one member's zips, then on all six | one member: NOTE lists clips c2, c3 and 8 images not exported; merged folder: no note, 0 issues |
+| Demo | `demo rehearse --mode offline` | PASS (offline fixture only — not a live round-trip) |
+| Preflight | `preflight --cvat off` | 15 checks, 0 FAIL |
+
+Not run: `create-tasks --clips ... --apply` against a real CVAT (dry-run only in this session).

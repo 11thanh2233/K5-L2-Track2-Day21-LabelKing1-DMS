@@ -53,14 +53,26 @@ def cmd_prepare(a) -> int:
 
 
 def cmd_create_tasks(a) -> int:
-    from .tasks import apply_tasks, plan_tasks, record_ids
+    from .tasks import apply_tasks, plan_member_tasks, plan_tasks, record_ids
     cfg = load_config(a.config, overrides={"cvat": {"prefix": a.prefix}}) if a.prefix else _cfg_for(a)
     md = Path(a.manifest) if a.manifest else cfg.resolve(cfg.get("paths.manifests"))
     pr = Path(a.prepared) if a.prepared else cfg.resolve(cfg.get("paths.prepared"))
-    plan = plan_tasks(cfg, md, pr)
+    if a.clips:
+        try:
+            plan = plan_member_tasks(cfg, md, pr, a.clips, replica=a.replica)
+        except ValueError as e:
+            print(f"create-tasks: {e}")
+            return 1
+    else:
+        if a.replica != 1:
+            print("create-tasks: --replica needs --clips")
+            return 1
+        plan = plan_tasks(cfg, md, pr)
     print(f"[{'APPLY' if a.apply else 'DRY-RUN'}] prefix={plan['prefix']} projects={plan['projects']}")
     for t in plan["tasks"]:
         print(f"  {t['name']}: {t['type']} replica={t['replica']} files={len(t['files'])}")
+    if plan.get("unassigned_images"):
+        print(f"  NOTE {len(plan['unassigned_images'])} image(s) belong to no video clip and are not in these tasks, e.g. {plan['unassigned_images'][0]}")
     if plan["missing_files"]:
         print(f"  MISSING {len(plan['missing_files'])} prepared files, e.g. {plan['missing_files'][0]}")
     if not a.apply:
@@ -94,6 +106,10 @@ def cmd_normalize(a) -> int:
     c = res.report["counts"]
     print(f"normalize: states={c['states']} events={c['events']} unknown={c['unknown']} landmarks={c['landmarks']} faces={c['faces']}"
           f" issues={len(res.issues)} -> {a.out}")
+    ne = res.report.get("not_exported", {})
+    if ne.get("clips") or ne.get("images"):
+        print(f"  NOTE not in these exports: clips {ne.get('clips', [])}, {len(ne.get('images', []))} landmark image(s)"
+              " (expected for one member's own exports; the merged group folder must have none)")
     for i in res.issues:
         if i.severity == "blocker":
             print(f"  BLOCKER {i.rule_id}: {i.observed} (expected {i.expected})", file=sys.stderr)
@@ -263,6 +279,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--prepared")
     sp.add_argument("--group", help="group id written to assignments.csv")
     sp.add_argument("--prefix", help="override cvat.prefix (day21-gXX)")
+    sp.add_argument("--clips", help="per-member tasks on your own CVAT: 'all' or comma list (e.g. c1); each clip -> state task + "
+                                    "landmark task with that clip's images")
+    sp.add_argument("--replica", type=int, default=1, choices=[1, 2], help="2 = independent overlap copy (only the overlap clip)")
     g = sp.add_mutually_exclusive_group()
     g.add_argument("--dry-run", action="store_true", default=True)
     g.add_argument("--apply", action="store_true")

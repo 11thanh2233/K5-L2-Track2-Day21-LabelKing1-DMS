@@ -240,6 +240,15 @@ def normalize_video(pes: list[ParsedExport], man: Manifest, cfg: LabConfig, res:
             "modality": man.clips[clip]["modality"], "scenario_tags": man.clips[clip]["scenario_tags"]}
 
 
+def _not_exported(man: Manifest, res: NormResult, imgs: list) -> dict:
+    """Manifest clips/images with no export in the input folder. Not an issue: one member's own exports cover only their
+    clip. The person who merges the group's exports must see both lists empty (overlap folder: only the -r2 clip)."""
+    seen_imgs = {Path(im.name).name for pe in imgs for im in pe.images}
+    video = [c for c in man.clips if not man.clips[c]["source_uri"].startswith("stills:")]
+    return {"clips": [c for c in video if c not in res.report.get("clips", {})],
+            "images": sorted(r["image_name"] for r in man.frame_map if r.get("image_name") and r["image_name"] not in seen_imgs)}
+
+
 # --------------------------------------------------------------------------- images
 def normalize_images(pes: list[ParsedExport], man: Manifest, cfg: LabConfig, res: NormResult) -> None:
     anchors = man.anchor_by_image()
@@ -332,6 +341,7 @@ def run_normalize(inp: Path, out: Path, cfg: LabConfig, manifest_dir: Path | Non
         "issues": [i.row() for i in res.issues],
         "blocked": res.blocked,
         "raw_exports_modified": False,
+        "not_exported": _not_exported(man, res, imgs),
     })
     out.mkdir(parents=True, exist_ok=True)
     _write(out / "states.csv", state_cols(cfg), res.states)

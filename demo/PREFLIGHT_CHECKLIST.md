@@ -34,12 +34,12 @@ khám phá theo `STUDENT_LAB.md` mục 5.1.
 | # | Việc | Kiểm |
 |---|---|---|
 | 1 | Xem lại bộ ảnh `runs/<...>-ui-show/index.html` và cue sheet trên máy dạy (R09/D09; bản dữ liệu thật: ký `show_rehearsal_by/at` trong `reference/review.yaml`) | [ ] |
-| 2 | Tài khoản học viên không mở được project `day21-demo-*` và repo coach (D02). Đã kiểm tự động một lần (2026-12-01, cấu hình không organization); kiểm lại nếu đổi organization hoặc giao job | [ ] |
+| 2 | Không cấp tài khoản học viên trên CVAT demo (học viên dùng CVAT trên máy mình) và không chia sẻ repo coach với học viên (D02) | [ ] |
 
 ## Còn chặn / giới hạn (xem `../BLOCKERS.md`)
 
 * D01 với **media thật**: chưa có clip cabin được phép → demo dùng clip tổng hợp (`modality=synthetic_rgb`).
-* D02 (quyền tài khoản học viên) và xem lại bộ ảnh show: làm tay.
+* Xem lại bộ ảnh show: làm tay. D02 chỉ còn phần tự động (học viên không có tài khoản trên CVAT demo).
 * Schema v1.1 là đề xuất: cần giảng viên duyệt trước khi dùng cho project thật.
 
 Ghi chú: `demo rehearse --mode live` tạo (một lần, dùng lại sau đó) hai task bản sao `day21-demo-rt-*` trong project demo

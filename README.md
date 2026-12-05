@@ -22,10 +22,10 @@ Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và ch
 
 | Bạn là | Đọc | Việc đầu tiên |
 |---|---|---|
-| Học viên | [STUDENT_LAB.md](STUDENT_LAB.md) | nhận `day21-gXX-package.zip` + tài khoản CVAT từ giảng viên, giải nén ở gốc repo, làm theo mục 2–6 |
+| Học viên | [STUDENT_LAB.md](STUDENT_LAB.md) | tạo repo **private** của nhóm từ repo này, cài CVAT trên máy mình, nhận `day21-gXX-package.zip`, giải nén ở gốc repo, làm theo mục 2–6 |
 | Giảng viên (demo) | [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | clone cả repo coach bên cạnh, `python -m coach.demo_build` (render media demo), rồi `demo preflight` / `provision` |
 | Giảng viên (dữ liệu thật) | [demo/REAL_MEDIA_RUNBOOK.md](demo/REAL_MEDIA_RUNBOOK.md), [demo/REAL_CLASS_SCRIPT.md](demo/REAL_CLASS_SCRIPT.md) | root private `../instructor_private/demo`, `demo verify-real` |
-| Lab coach | README của repo **day21-dms-lab-coach** | sinh gói nhóm theo seed, tạo task CVAT, chấm bài |
+| Lab coach | README của repo **day21-dms-lab-coach** | phát gói nhóm có sẵn, chấm bài |
 
 ## Dữ liệu và quyền
 
@@ -60,22 +60,24 @@ python -m dms_lab preflight --config config/lab.yaml
 python -m pytest -q
 ```
 
-Luồng của học viên (slide 63; đều đã chạy thật). Task CVAT của nhóm do lab coach tạo sẵn và ghi ID vào gói nhóm, nên
-học viên **không** chạy `create-tasks`:
+Luồng của học viên (slide 63). Mỗi thành viên chạy CVAT trên máy mình và tự tạo task cho phần việc của mình. Gói nhóm
+không chứa task ID:
 
 ```bash
-unzip day21-gXX-package.zip                # tạo data/manifests, data/prepared, data/README_day21-gXX.md
+unzip day21-gXX-package.zip                # tạo data/manifests, data/prepared, data/README_day21-gXX.md (data/ bị .gitignore)
 python -m dms_lab preflight --config config/lab.yaml
 python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21   # chỉ kiểm, không tải gì
-# Trên CVAT: annotate, Save
-python -m dms_lab export --out exports/before            # annotations-only mọi task trong data/manifests/tasks.json
+python -m dms_lab create-tasks --clips c1             # dry-run: xem task sẽ tạo (annotator A; B dùng c2, C dùng c3)
+python -m dms_lab create-tasks --clips c1 --apply     # tạo state task c1 + landmark task (ảnh của c1 + ảnh thật c1r)
+# Trên CVAT của bạn: annotate, Save
+python -m dms_lab export --out exports/before            # annotations-only các task trong data/manifests/tasks.json
 python -m dms_lab normalize --input exports/before --out work/before
 python -m dms_lab check --input work/before --out reports/before
-python -m pytest -q
 ```
 
-`create-tasks` chỉ dùng khi tự dựng một CVAT riêng để luyện tập (dry-run mặc định, `--apply` để ghi, chỉ chạm tiền tố
-`day21-*`).
+Người gán độc lập dùng `create-tasks --clips c1 --replica 2 --apply` và `export --replica 2`. Data engineer gom zip export
+của cả nhóm vào một thư mục rồi chạy `normalize`/`check` trên bản gộp (STUDENT_LAB.md mục 5). Mọi lệnh ghi lên CVAT
+dry-run mặc định, chỉ chạm tiền tố `day21-*`.
 
 ## CLI
 
@@ -84,7 +86,7 @@ python -m pytest -q
 | `preflight` | Python, deps, ffmpeg, schema, label JSON đồng bộ YAML, CFR30/step 1, manifest, media, CVAT | chỉ đọc; exit 0 = pass |
 | `labels` | sinh `config/cvat_*_labels.json` từ YAML | không hard-code ID server |
 | `prepare` | kiểm hash/CFR của media trong gói nhóm, trích anchor, ghi `frame_map.csv` | idempotent, không ghi đè raw, không tải mạng |
-| `create-tasks` | tạo/dùng lại project + task tiền tố `day21-demo`/`day21-gXX` | dry-run mặc định; `--apply`; không trùng, không xoá |
+| `create-tasks` | tạo/dùng lại project + task tiền tố `day21-demo`/`day21-gXX`; `--clips c1` = task của một thành viên (state + landmark của clip đó), `--replica 2` = bản overlap | dry-run mặc định; `--apply`; không trùng, không xoá; chạy nhiều lần trên cùng CVAT thì gộp vào `tasks.json` |
 | `export` | tải annotations-only mọi task trong `tasks.json` | chỉ đọc phía server; không ghi đè file |
 | `normalize` | XML/zip CVAT → `states/landmarks/faces/events/unknown.csv` + `normalization_report.json` | fail-closed khi không map được frame |
 | `check` | luật QC nền → `issues.csv`, `summary.json`, `report.html` | exit 0 / 2 (blocker) / 1 (lỗi chạy); `--rule`, `--format` |
@@ -130,6 +132,8 @@ examples/      output mẫu thật của demo offline
 * Lệnh ghi lên CVAT (`create-tasks`, `demo provision`, `demo reset`) đều dry-run mặc định, chỉ chạm tên `day21-*`;
   `demo reset` sao lưu trạng thái hiện tại vào `demo/backups/` trước khi ghi và kiểm lại sau khi ghi.
 * Token đọc từ env/.env, không ghi log. Báo cáo không chứa ảnh.
+* `data/`, `exports/`, `work/`, `reports/`, `qc/`, `submission/` nằm trong `.gitignore`: gói nhóm có ảnh LaPa (không được phát
+  lại) và nhãn của nhóm. Repo của nhóm phải là **private** (xem STUDENT_LAB.md mục 2).
 
 ## Giới hạn
 
