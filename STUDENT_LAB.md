@@ -211,6 +211,9 @@ Link "open job/frame" trong `report.html` dùng `CVAT_HOST` và task ID của m�
 * trong report gộp (bước 2), link chỉ đúng cho task trên máy của data engineer. Với clip khác, chuyển flag cho người sở
   hữu clip, mở theo `clip_id` + frame (video) hoặc tên ảnh (landmark) trên CVAT của họ.
 
+`reports/*/report.html` (mở bằng trình duyệt) tự giải thích: mục "Cách đọc báo cáo này" ở đầu trang, bảng giải thích
+từng luật (nghĩa, xem gì trên CVAT, cách sửa) ở cuối trang. Mẫu từ buổi demo: `examples/demo_offline/report_before.html`.
+
 `check` trả exit code 0 (không có blocker), 2 (có blocker — vẫn ghi report), 1 (lỗi chạy). Flag là **đề nghị kiểm tra**,
 không phải kết luận: `error` = vi phạm quy tắc, `review` = cần người xem. Thử trước với `fixtures/public/` (xem
 `fixtures/README.md`).

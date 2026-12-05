@@ -64,12 +64,32 @@ Chuyển checkpoint: `python -m dms_lab demo reset --checkpoint <tên> --dry-run
 thái hiện tại vào `demo/backups/<thời điểm>/` trước khi ghi, chỉ đụng vào task trong `tasks.json` có tên `day21-demo-*`,
 và kiểm lại sau khi khôi phục.
 
-## 2. Kịch bản 60 phút (trình chiếu)
+## 2. Hai file HTML dùng trong buổi
+
+| File | Là gì | Ai xem |
+|---|---|---|
+| `$RUN/reports/before/report.html`, `.../after/report.html` | báo cáo của `check`: tóm tắt, bảng flag, link job/frame, mục "Cách đọc báo cáo này" và bảng giải thích từng luật | trình chiếu phút 47–58; học viên dùng chính file này với dữ liệu nhóm (mẫu: `examples/demo_offline/report_before.html`) |
+| `demo/runs/<...>-ui-show/index.html` | bộ ảnh chụp UI CVAT ở từng frame của kịch bản, do `scripts/ui_show_check.py` sinh | chỉ giảng viên: tập dượt trước buổi và slide dự phòng khi CVAT hỏng; `demo/runs/` bị `.gitignore`, không có trong repo |
+
+Trình chiếu `report.html` (phút 47–55), mở bằng trình duyệt: `open $RUN/reports/before/report.html` (Windows: `start`).
+
+1. Dòng đầu: "Flags: 4 — blocker 0, error 2, review 2", `Accuracy: not_evaluated`. Nói: checker không có gold, flag là
+   đề nghị kiểm tra (Q14).
+2. Mở mục "Cách đọc báo cáo này": ba mức blocker / error / review và thứ tự xử lý. Nói học viên sẽ tự đọc mục này khi làm bài.
+3. Bảng flag: chỉ hai dòng cam (`EVENT_DURATION` 150–164, `EVENT_STATE_CONFLICT` 165–240). Bấm tên luật để nhảy tới
+   giải thích ở cuối trang. Nhấn mạnh: hai flag, **một** lỗi gốc.
+4. Bấm "open job/frame" của dòng `EVENT_DURATION`: CVAT mở đúng frame 150. Ở chế độ offline link trỏ task giả, không
+   mở được: chuyển sang bộ ảnh ui-show.
+5. Hai dòng xanh (review): `VISIBILITY_MIN` ảnh 455 và `EVENT_DURATION` 466–479 (pending ở biên clip). Hỏi lớp:
+   sửa hay ghi `false_positive`? Đáp án: `demo/expected/adjudication.yaml`.
+6. Sau khi sửa (phút 50–55), mở `$RUN/reports/after/report.html`: còn 2 flag review, hết 2 flag error.
+
+## 3. Kịch bản 60 phút (trình chiếu)
 
 Cột "Học viên tự làm" trỏ tới bài tự khám phá trong `STUDENT_LAB.md` mục 5.1 (E1–E7). Giảng viên chỉ nói "phần này các
 bạn tự làm trên task nhóm", không làm thay.
 
-| Phút | Giảng viên mở / nói | Câu hỏi cho lớp (đáp án ở mục 4) | Học viên tự làm |
+| Phút | Giảng viên mở / nói | Câu hỏi cho lớp (đáp án ở mục 5) | Học viên tự làm |
 |---|---|---|---|
 | 00–03 | Project `day21-demo-state`, `day21-demo-landmark`; file `demo/manifests/frame_map.csv` | Q1. Ảnh landmark lấy từ frame nào của video? | — |
 | 03–10 | Overlay CAL-01, CAL-02, CAL-03 (`demo/media/overlays/`) | Q2. Vì sao không gán `mouth=yawn` khi khẩu trang che kín? Q3. Vì sao điểm trùng nhau ở CAL-03 chưa chắc sai? | — |
@@ -79,9 +99,9 @@ bạn tự làm trên task nhóm", không làm thay.
 | 25–30 | State job: track `face_state`, frame 115 (head left, gaze mirror), 305 (head down, gaze other), 340 (phone) | Q6. Head down có phải gaze phone không? Q7. unknown khác false thế nào? | — |
 | 30–36 | Frame 99–103 (blink), 150 (keyframe mắt `closed`, event true), 164 (event đang dừng sai), 241 (mắt `half`) | Q8. 150..240 dài bao nhiêu? Q9. Vì sao blink 4 frame vẫn `false`? Q10. 15 hay 16 frame thì đủ? | E4 |
 | 36–40 | Frame 410 (outside), 420 (mask), 450 (tay che mắt phải), 466–479 (nhắm tới hết clip) | Q11. Có được nối event qua đoạn outside không? Q12. Event cắt ở biên clip ghi thế nào? | — |
-| 40–43 | Export annotations-only (lệnh mục 3) vào `$RUN/exports/before/` | Q13. Vì sao không export kèm ảnh/video? | E5 |
+| 40–43 | Export annotations-only (lệnh mục 4) vào `$RUN/exports/before/` | Q13. Vì sao không export kèm ảnh/video? | E5 |
 | 43–47 | `normalize` rồi `check`. Mở `states.csv`, `events.csv`, `landmarks.csv` | Đối chiếu `task_frame`/`source_frame`; đọc rule ID | — |
-| 47–50 | `report.html`: `EVENT_DURATION` 150–164 (error) + `EVENT_STATE_CONFLICT` 165–240. Bấm link job/frame | Q14. Flag là kết luận hay đề nghị kiểm tra? | — |
+| 47–50 | `report.html` theo các bước ở mục 2: tóm tắt, "Cách đọc báo cáo này", `EVENT_DURATION` 150–164 (error) + `EVENT_STATE_CONFLICT` 165–240, bấm tên luật và link job/frame | Q14. Flag là kết luận hay đề nghị kiểm tra? | — |
 | 50–55 | Cho xem cách sửa: frame 165 → DETAILS → `eyes_closed_event` (một cú bấm + Save, hoặc `demo reset --checkpoint corrected --apply`). Export vào `$RUN/exports/after/`, normalize + check lại | Lỗi biến mất; 2 flag review còn lại phải phân xử | E6 |
 | 55–58 | `python -m dms_lab demo compare --run $RUN`; mở `comparison.md`, `qc_summary.json` | Q15. Số flag giảm có chứng minh nhãn đúng hơn không? | E7 |
 | 58–60 | Mở `STUDENT_LAB.md`: mục 3 (phân vai, ~3 giờ), 5.1 (tự khám phá), 3 clip + 12 ảnh/nhóm (9 tổng hợp + 3 ảnh thật LaPa), hạn 24 giờ, rubric | Nhóm biết phải nộp gì; không có gold | — |
@@ -91,7 +111,7 @@ Kết quả mong đợi của compare (đã kiểm offline và live): flag 4 →
 Quyết định theo `demo/expected/adjudication.yaml`: before = **Rework (batch)** (1 lỗi gốc / 4 event = 25 % > 10 %),
 after = **Release** trên mẫu demo. Nhấn mạnh: mẫu số event rất nhỏ; đây là minh họa, không phải tuyên bố chất lượng.
 
-## 3. Lệnh trong lớp (copy/paste)
+## 4. Lệnh trong lớp (copy/paste)
 
 Export (annotations-only, không kèm ảnh) — hai cách, chọn một:
 
@@ -119,7 +139,7 @@ Mất CVAT/mạng: `python -m dms_lab demo preflight --mode offline` rồi `pyth
 mở `demo/runs/<...>-rehearse-offline/reports/`. Nói rõ đây là fixture tổng hợp, không phải round-trip CVAT; không chấm phần
 GUI của học viên nếu họ chưa được làm thật, điều chỉnh hạn nộp nếu cần.
 
-## 4. Câu hỏi và đáp án
+## 5. Câu hỏi và đáp án
 
 | # | Đáp án |
 |---|---|
@@ -148,7 +168,7 @@ GUI của học viên nếu họ chưa được làm thật, điều chỉnh h�
   → **23,7 %**, coverage 460/480 = 95,8 %, cửa sổ 16 s: chỉ là proxy cấp clip, không diễn giải như PERCLOS 60 s.
 * tIoU gold 150..240 với pred 152..241 = 89/92; sai biên 2 và 1 frame → đạt B3 (≤ 3 frame).
 
-## 5. Lỗi thường gặp
+## 6. Lỗi thường gặp
 
 | Triệu chứng | Cách xử lý |
 |---|---|
@@ -157,4 +177,4 @@ GUI của học viên nếu họ chưa được làm thật, điều chỉnh h�
 | Sửa thuộc tính nhưng event chỉ kéo tới keyframe kế tiếp | CVAT giữ giá trị tới keyframe sau; snapshot demo chỉ có keyframe khi thuộc tính đổi, nên sửa 1 keyframe ở 165 là đủ |
 | Ctrl+S không lưu trong trình duyệt headless | dùng nút **Save** trên thanh công cụ (đã kiểm) |
 | `reset` từ chối task | task không nằm trong allowlist `tasks.json` hoặc tên không bắt đầu `day21-demo-` (đúng thiết kế) |
-| Server lỗi giữa buổi | chuyển offline (mục 3) và trình chiếu bộ ảnh `runs/<...>-ui-show/index.html`; không sửa server trong giờ học |
+| Server lỗi giữa buổi | chuyển offline (mục 4) và trình chiếu bộ ảnh `runs/<...>-ui-show/index.html`; không sửa server trong giờ học |

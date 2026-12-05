@@ -84,3 +84,16 @@ def test_qc_form_template_stills_get_landmark_items_only(tmp_path):
     assert video == list(QC_ITEMS)
     assert still == ["A6", "A7", "A8"]
     assert all(r["version"] == "v1" and r["result"] == "" for r in rows)
+
+
+def test_every_rule_has_help_and_report_explains_flags(tmp_path):
+    from dms_lab.base_checks import RULES
+    from dms_lab.report import Issue, write_html
+    from dms_lab.rule_help import RULE_HELP
+    assert set(RULES) <= set(RULE_HELP)
+    out = tmp_path / "report.html"
+    write_html(out, [Issue("EVENT_DURATION", "error", clip_id="g01-c1", source_frame_start=1, source_frame_end=9)],
+               {"flags_total": 1, "by_severity": {"error": 1}}, "t")
+    doc = out.read_text(encoding="utf-8")
+    assert "Cách đọc báo cáo này" in doc and 'id="rule-EVENT_DURATION"' in doc and 'href="#rule-EVENT_DURATION"' in doc
+    assert "rule-SCHEMA_ENUM" not in doc          # only rules present in this report

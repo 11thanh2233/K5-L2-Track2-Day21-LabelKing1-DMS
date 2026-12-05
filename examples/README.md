@@ -8,6 +8,7 @@ Real outputs (not hand-written) of `python -m dms_lab demo rehearse --mode offli
 | `summary_after.json` | `check` summary (units checked per layer, flags by rule/severity, `accuracy: not_evaluated`) |
 | `events_before.csv`, `states_head.csv` | `normalize` output |
 | `comparison.md`, `qc_form.csv`, `qc_summary.json` | `demo compare` with `demo/expected/adjudication.yaml` |
+| `report_before.html`, `report_after.html` | `check` report (open in a browser): how-to-read guide, flags, and an explanation of each rule. Its job/frame links point to the offline fixture's fake task IDs, so they open nothing |
 
 Commands:
 

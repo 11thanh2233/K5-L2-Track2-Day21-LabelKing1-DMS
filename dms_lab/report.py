@@ -113,7 +113,7 @@ def summarize(issues: list[Issue], *, units: dict, meta: dict) -> dict:
 
 _CSS = """body{font-family:system-ui,sans-serif;margin:24px;color:#222}table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2;position:sticky;top:0}
-.blocker{background:#fdd}.error{background:#fec}.review{background:#eef}code{font-size:12px}.muted{color:#666}"""
+.blocker{background:#fdd}.error{background:#fec}.review{background:#eef}details{margin:12px 0;padding:8px 12px;border:1px solid #ddd;background:#fafafa}code{font-size:12px}.muted{color:#666}"""
 
 
 def write_html(path: Path, issues: list[Issue], summary: dict, title: str) -> None:
@@ -122,10 +122,32 @@ def write_html(path: Path, issues: list[Issue], summary: dict, title: str) -> No
     for i in sorted(issues, key=lambda x: (SEVERITIES.index(x.severity), x.clip_id, str(x.source_frame_start), x.rule_id)):
         link = f'<a href="{e(i.review_url, quote=True)}" rel="noopener noreferrer">open job/frame</a>' if i.review_url.startswith(("http://", "https://")) else e(i.review_url)
         rows.append(
-            f'<tr class="{e(i.severity)}"><td><code>{e(i.issue_id)}</code></td><td>{e(i.rule_id)}</td><td>{e(i.severity)}</td>'
+            f'<tr class="{e(i.severity)}"><td><code>{e(i.issue_id)}</code></td><td><a href="#rule-{e(i.rule_id, quote=True)}">{e(i.rule_id)}</a></td><td>{e(i.severity)}</td>'
             f'<td>{e(i.clip_id)}</td><td>{e(str(i.source_frame_start))}–{e(str(i.source_frame_end))}</td><td>{e(i.face_uid)}</td>'
             f'<td>{e(str(i.point_id))}</td><td>{e(i.field)}</td><td>{e(i.observed)}</td><td>{e(i.expected)}</td>'
             f'<td>{e(str(i.job_id))} {link}</td><td>{e(i.evidence_ref)}</td></tr>')
+    from .rule_help import RULE_HELP, SEVERITY_HELP
+    present = sorted({i.rule_id for i in issues})
+    help_rows = "".join(
+        f'<tr id="rule-{e(r, quote=True)}"><td><code>{e(r)}</code></td><td>{e(RULE_HELP[r][0])}</td><td>{e(RULE_HELP[r][1])}</td><td>{e(RULE_HELP[r][2])}</td></tr>'
+        if r in RULE_HELP else f'<tr id="rule-{e(r, quote=True)}"><td><code>{e(r)}</code></td><td colspan="3">(no help text)</td></tr>'
+        for r in present)
+    sev_rows = "".join(f'<li class="{e(k)}"><b>{e(k)}</b>: {e(v)}</li>' for k, v in SEVERITY_HELP.items())
+    guide = f"""<details open><summary><b>Cách đọc báo cáo này</b></summary>
+<ol>
+<li>Mỗi dòng là một <b>flag = đề nghị kiểm tra</b>, không phải kết luận. Checker không dùng gold, không đo accuracy.</li>
+<li>Mức độ (màu dòng):<ul>{sev_rows}</ul></li>
+<li>Làm theo thứ tự: blocker → error → review. Với mỗi flag: bấm <i>open job/frame</i> (hoặc mở clip ở cột <i>clip</i>, frame ở cột
+<i>frames</i>; ảnh ở cột <i>evidence</i>), xem bằng chứng, đọc giải thích của luật ở bảng cuối trang.</li>
+<li>Ghi quyết định vào <code>qc/review_log.csv</code>: <code>confirmed</code> (lỗi thật, chưa sửa), <code>fixed</code> (đã sửa trên CVAT),
+<code>false_positive</code> (flag sai, nhãn đúng), <code>unresolved</code> (chưa đủ căn cứ), kèm <code>decision</code> và <code>evidence_ref</code>.</li>
+<li>Sửa trên CVAT, Save, export vào thư mục <b>mới</b>, chạy lại <code>normalize</code> + <code>check</code>, so hai lần bằng <code>compare</code>.</li>
+<li>Một lỗi gốc có thể sinh nhiều flag (ví dụ <code>EVENT_DURATION</code> + <code>EVENT_STATE_CONFLICT</code> liền nhau): sửa một lần, đếm một lỗi.</li>
+<li>Link <i>open job/frame</i> dùng CVAT_HOST và task ID của máy đã chạy <code>check</code>: chỉ mở đúng trên máy có task đó.</li>
+</ol>
+<p class="muted">Cột: <i>frames</i> = source_frame đầu–cuối; <i>observed</i> = điều checker thấy; <i>expected</i> = điều guideline yêu cầu;
+<i>issue_id</i> ổn định giữa các lần chạy (dùng để ghép before/after). Guideline: STUDENT_LAB.md mục 4.</p>
+</details>"""
     sev = summary.get("by_severity", {})
     rules = "".join(f"<li><code>{e(k)}</code>: {v}</li>" for k, v in summary.get("by_rule", {}).items())
     units = "".join(f"<li>{e(str(k))}: {e(str(v))}</li>" for k, v in summary.get("units_checked", {}).items())
@@ -134,9 +156,12 @@ def write_html(path: Path, issues: list[Issue], summary: dict, title: str) -> No
 <p class="muted">{e(summary.get('note', ''))}</p>
 <p>Flags: <b>{summary.get('flags_total', 0)}</b> — blocker {sev.get('blocker', 0)}, error {sev.get('error', 0)}, review {sev.get('review', 0)}.
 Accuracy: <b>{e(str(summary.get('accuracy')))}</b> (no gold used by the checker).</p>
+{guide}
 <h3>Units checked</h3><ul>{units}</ul><h3>By rule</h3><ul>{rules}</ul>
 <table><thead><tr><th>issue_id</th><th>rule</th><th>severity</th><th>clip</th><th>frames</th><th>face</th><th>point</th><th>field</th>
 <th>observed</th><th>expected</th><th>job</th><th>evidence</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<h2>Giải thích các luật có trong báo cáo</h2>
+<table><thead><tr><th>rule</th><th>nghĩa là gì</th><th>xem gì trên CVAT</th><th>cách sửa thường gặp</th></tr></thead><tbody>{help_rows}</tbody></table>
 </body></html>"""
     path.write_text(doc, encoding="utf-8")
 

@@ -154,3 +154,11 @@ Live check on CVAT 2.75.1 (localhost, 2026-12-06): `create-tasks --clips c1/c2/c
 `--apply` created 8 tasks and merged `tasks.json`; a re-run reused them (media verified); `export` → `normalize`
 (0 issues) → `check` worked with job/frame links. Test projects deleted afterwards. Group repos are public now: only
 `submission/` is committed, `data/` stays ignored.
+
+## Self-explaining QC report (2026-12-06)
+
+`report.html` now starts with "Cách đọc báo cáo này" (flag = review request, blocker/error/review, order of work,
+review_log statuses, one root cause → several flags, link caveat) and ends with a per-rule table (meaning, what to look
+at in CVAT, usual fix) for the rules present. Every rule in `RULES` has help text (unit test). Rendered from
+`demo rehearse --mode offline` and checked in headless Chrome; samples in `examples/demo_offline/report_*.html`.
+Tests: 81 passed, 1 skipped; demo rehearse offline PASS.
