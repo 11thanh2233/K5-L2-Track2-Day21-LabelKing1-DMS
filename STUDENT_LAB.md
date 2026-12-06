@@ -7,7 +7,8 @@ Mỗi người gán nhãn khoảng một giờ. Rubric chấm cả nhãn và quy
 ## Bước 0 · Fork và clone repo
 
 Nhóm trưởng mở [repo gốc Day 21](https://github.com/VinUni-AI20k/K5-Track2-Day21-DMS), bấm **Fork**, chọn tài khoản
-của mình và [đặt tên repo nhóm](SUBMISSION.md#tên-repo). Để fork ở chế độ **public** và mời các thành viên cần quyền push.
+của mình và [đặt tên repo nhóm](SUBMISSION.md#tên-repo). GitHub tự tạo fork **public** vì repo gốc là public. Nhóm trưởng
+mời những thành viên cần quyền push vào fork của nhóm.
 
 Mỗi thành viên mở fork của nhóm, chọn **Code → HTTPS**, sao chép URL và chạy hai lệnh dưới đây. Thay `TAI_KHOAN` và
 `TEN_REPO` bằng thông tin của fork.
@@ -16,6 +17,17 @@ Mỗi thành viên mở fork của nhóm, chọn **Code → HTTPS**, sao chép U
 git clone https://github.com/TAI_KHOAN/TEN_REPO.git
 cd TEN_REPO
 ```
+
+Trước khi commit, cấu hình Git ngay trong thư mục vừa clone. Dùng tên hiển thị và địa chỉ GitHub
+`noreply` ở **Settings → Emails** của tài khoản để giữ email cá nhân ngoài lịch sử repo public.
+
+```sh
+git config user.name "TEN_HIEN_THI"
+git config user.email "EMAIL_NOREPLY_GITHUB"
+git remote get-url origin
+```
+
+Kiểm tra `origin` trỏ tới fork của nhóm. Cấu hình tên và email chỉ áp dụng cho bản clone này.
 
 ## 1. Bạn sẽ làm gì
 
@@ -49,7 +61,9 @@ Mở terminal và kiểm tra `git --version`, `docker compose version`, `ffmpeg 
 Nếu thiếu `ffmpeg` hoặc `ffprobe`, cài [FFmpeg](https://ffmpeg.org/download.html), thêm thư mục `bin` vào PATH và mở terminal mới.
 
 Bản đã chạy thử trên Windows là [CVAT Community v2.75.0](https://github.com/cvat-ai/cvat/releases/tag/v2.75.0).
-Chạy CVAT trên máy của bạn rồi mở `http://localhost:8080`. Tạo tài khoản và token trên chính CVAT đó.
+Chạy CVAT trên máy của bạn rồi mở `http://localhost:8080`. Đăng nhập, vào **Settings → Security** và tạo
+[Personal Access Token có quyền ghi](https://docs.cvat.ai/docs/api_sdk/access_tokens/#how-to-create-a-personal-access-token)
+để tạo task. Sao chép giá trị token khi CVAT hiển thị.
 Phiên tải Docker image đầu tiên có thể mất 15–30 phút.
 
 ### Windows PowerShell
@@ -83,8 +97,10 @@ python -m zipfile -e day21-gXX-package.zip .
 
 ### Kiểm trước khi tạo task
 
-Mở `.env`, giữ `CVAT_HOST=http://localhost:8080` nếu CVAT chạy ở cổng mặc định và điền `CVAT_TOKEN`. Xem
-[quy tắc dùng dữ liệu và thông tin đăng nhập](RULES.md). Kiểm tra đã có tệp `data/manifests/clips.csv` ngay dưới gốc repo.
+Mở `.env`, giữ `CVAT_HOST=http://localhost:8080` nếu CVAT chạy ở cổng mặc định và dán giá trị PAT vào
+`CVAT_TOKEN`. Toolkit tự thêm tiền tố xác thực. Nếu dùng tên đăng nhập và mật khẩu của CVAT local, để
+`CVAT_TOKEN` trống và điền `CVAT_USER` cùng `CVAT_PASSWORD`. Giữ `.env` trên máy và kiểm tra đã có
+`data/manifests/clips.csv` dưới gốc repo. Xem [quy tắc dùng dữ liệu và thông tin đăng nhập](RULES.md).
 
 ```sh
 python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
@@ -323,7 +339,7 @@ Làm theo [SUBMISSION.md](SUBMISSION.md) để gom bài, kiểm nội dung cần
 | Landmark | 30 | topology/ID/group 10, visibility 10 (ảnh tổng hợp), vị trí và xử lý ca khó 10 (trong đó ảnh thật LaPa 2) |
 | State và event | 25 | state đúng 10, interval/threshold/unknown 10, đối chiếu export 5 |
 | QC | 25 | độc lập + phân xử 8, chỉ số/mẫu số trước/sau 8, review/fix có bằng chứng 9 |
-| Báo cáo và tái lập | 10 | cách chạy 4, phân tích hạn chế 4, đóng góp 2 |
+| Báo cáo và tái lập | 10 | lệnh chạy lại 2, số phiên bản 2, phân tích hạn chế 4, bảng đóng góp 2. Xem [mẫu README bài nộp](SUBMISSION.md#readme-bài-nộp). |
 | Bonus công cụ | +10 | PoC chạy được, rule/use case có bằng chứng, không tự sửa nhãn |
 | Bonus thực nghiệm | +10 | test có cả valid/invalid, đối chứng, precision/recall hoặc thời gian review, phân tích FP/FN |
 

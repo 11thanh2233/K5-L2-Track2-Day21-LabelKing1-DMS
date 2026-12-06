@@ -17,7 +17,7 @@ Gom các tệp sau trong `submission/`.
 
 | Tệp hoặc thư mục | Nội dung |
 |---|---|
-| `README.md` | Lệnh chạy lại, phiên bản CVAT, toolkit và guideline, phân vai và đóng góp của từng thành viên. |
+| `README.md` | [Lệnh chạy lại, phiên bản và bảng đóng góp](#readme-bài-nộp). |
 | `manifest/` | `clips.csv` và `frame_map.csv` từ gói nhóm. Giữ tên cột và mã clip. |
 | `exports/before/` và `exports/after/` | Mỗi thư mục có 6 ZIP annotations-only, gồm 3 state và 3 landmark. Giữ tên ZIP theo task. |
 | `exports/overlap/` | 2 ZIP annotations-only của task c1 gán độc lập, đuôi `-r2`. |
@@ -27,6 +27,22 @@ Gom các tệp sau trong `submission/`.
 | `qc/agreement.json`, `qc/qc_form.csv`, `qc/qc_summary.json` | Kết quả `compare --intersect`, phiếu QC và quyết định trước/sau kèm lý do và mẫu số theo tầng. |
 | `report.md` | 1–2 trang ghi ca khó, số liệu trước/sau, cách phân xử và hạn chế. |
 | `bonus/` | Nếu làm bonus, đặt mã, test và kết quả thực nghiệm tại đây. |
+
+## README bài nộp
+
+Trong `submission/README.md`, ghi các lệnh `python -m dms_lab` nhóm đã dùng để chạy lại kết quả, kèm số
+phiên bản của CVAT, toolkit và guideline. Ví dụ `CVAT 2.75.0, dms_lab 1.1.0, guideline dms-lab-v1.1`.
+
+Dùng mã thành viên đã phân ở đầu buổi. Điền một bảng Markdown có cột **Thành viên** và **Đóng góp**
+(`Member` và `Contribution` cũng được). Có thể thêm cột vai trò. Mỗi thành viên ghi phần việc mình làm.
+Mục đóng góp tính 2 điểm khi có ít nhất 3 thành viên khác nhau với phần việc đã điền.
+
+| Thành viên | Đóng góp |
+|---|---|
+| A | Gán c1, sửa cờ sai biên sự kiện. |
+| B | Gán c2, gom ZIP và chạy kiểm. |
+| C | Gán c3, viết báo cáo ca khó. |
+| D | Gán độc lập c1 và phân xử bất đồng. |
 
 ## Kiểm ZIP trước khi chuẩn hóa
 
@@ -61,7 +77,8 @@ cp -R reports/{before,after} submission/qc/
 cp qc/{review_log.csv,agreement.json,qc_form.csv,qc_summary.json} submission/qc/
 ```
 
-Viết `submission/README.md` và `submission/report.md`. So danh sách tệp Git chuẩn bị commit với bảng trên.
+Viết `submission/README.md` và `submission/report.md`. Kiểm tra đã [cấu hình Git trong fork](STUDENT_LAB.md#bước-0--fork-và-clone-repo).
+So danh sách tệp Git chuẩn bị commit với [bảng tệp cần nộp](#tệp-cần-nộp).
 Ảnh, video, `.env` và gói đề ở lại trên máy.
 
 ```sh
