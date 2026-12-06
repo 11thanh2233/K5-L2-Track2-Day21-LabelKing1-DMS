@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Iterable
@@ -61,7 +62,9 @@ class CvatClient:
         user = user or creds.get("CVAT_USER")
         password = password or creds.get("CVAT_PASSWORD")
         if token:
-            self.s.headers["Authorization"] = f"Token {token}"
+            # CVAT's older login tokens are 40 hex digits. Personal Access Tokens use Bearer.
+            scheme = "Token" if re.fullmatch(r"[0-9a-fA-F]{40}", token) else "Bearer"
+            self.s.headers["Authorization"] = f"{scheme} {token}"
         elif user and password:
             self.s.auth = (user, password)
         else:

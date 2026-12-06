@@ -1,10 +1,33 @@
 # Day 21 — Bài lab nhóm: Gán nhãn DMS và kiểm tra chất lượng
 
-**Hình thức:** nhóm 4–6 người · **Thời lượng:** khoảng 2,5–3 giờ làm việc của cả nhóm (làm song song) · **Hạn nộp:** 24 giờ
-sau buổi demo · **Nộp:** link repo **public** của nhóm + tag `day21-submission` (mục 6).
+Làm theo nhóm 4–6 người, khoảng 2,5–3 giờ. Xem [các mốc làm bài](CHECKPOINTS.md) và [hướng dẫn nộp](SUBMISSION.md).
 
-Khối lượng gán nhãn được giữ nhỏ có chủ đích: mỗi người gán khoảng 1 giờ. Phần lớn điểm nằm ở **quy trình** (export đúng,
-kiểm tra, review có bằng chứng, đo đồng thuận, quyết định QC) và các **ca khó** mà người gán nhãn thật hay sai.
+Mỗi người gán nhãn khoảng một giờ. Rubric chấm cả nhãn và quy trình kiểm tra, gồm đo đồng thuận, xử lý ca khó và quyết định QC.
+
+## Bước 0 · Fork và clone repo
+
+Nhóm trưởng mở [repo gốc Day 21](https://github.com/VinUni-AI20k/K5-Track2-Day21-DMS), bấm **Fork**, chọn tài khoản
+của mình và [đặt tên repo nhóm](SUBMISSION.md#tên-repo). GitHub tự tạo fork **public** vì repo gốc là public. Nhóm trưởng
+mời những thành viên cần quyền push vào fork của nhóm.
+
+Mỗi thành viên mở fork của nhóm, chọn **Code → HTTPS**, sao chép URL và chạy hai lệnh dưới đây. Thay `TAI_KHOAN` và
+`TEN_REPO` bằng thông tin của fork.
+
+```sh
+git clone https://github.com/TAI_KHOAN/TEN_REPO.git
+cd TEN_REPO
+```
+
+Trước khi commit, cấu hình Git ngay trong thư mục vừa clone. Dùng tên hiển thị và địa chỉ GitHub
+`noreply` ở **Settings → Emails** của tài khoản để giữ email cá nhân ngoài lịch sử repo public.
+
+```sh
+git config user.name "TEN_HIEN_THI"
+git config user.email "EMAIL_NOREPLY_GITHUB"
+git remote get-url origin
+```
+
+Kiểm tra `origin` trỏ tới fork của nhóm. Cấu hình tên và email chỉ áp dụng cho bản clone này.
 
 ## 1. Bạn sẽ làm gì
 
@@ -29,29 +52,63 @@ xem được gold trước khi nộp.
 * Bộ công cụ `dms_lab` (repo này): `create-tasks`, `export`, `normalize`, `check`, `compare`, `qc`.
 * `fixtures/public/`: ví dụ export sạch và export có lỗi, kèm danh sách flag mong đợi.
 
-Repo của nhóm: một người fork repo này thành repo **public** (lab coach cần đọc được để chấm) và mời các thành viên làm
-collaborator. Repo public thì ai cũng xem được, nên:
+### Cài công cụ và chạy CVAT
 
-* `data/` (gói nhóm: video, ảnh tổng hợp, ảnh LaPa), `exports/`, `work/`, `reports/`, `qc/` đã nằm trong `.gitignore`.
-  Không bao giờ commit `data/` hay ảnh/video: giấy phép LaPa không cho phát lại.
-* Chỉ thư mục `submission/` được commit (mục 6): nhãn dạng text (zip annotations-only, CSV, báo cáo), không có ảnh.
-* Không commit `.env` hay token CVAT.
+Cài Git, Python 3.10 trở lên, Docker Compose và FFmpeg. Trên Windows, cài
+[Docker Desktop với WSL 2](https://docs.docker.com/desktop/setup/install/windows-install/), sau đó làm theo
+[hướng dẫn cài CVAT Community](https://docs.cvat.ai/docs/administration/community/basics/installation/).
+Mở terminal và kiểm tra `git --version`, `docker compose version`, `ffmpeg -version` và `ffprobe -version`.
+Nếu thiếu `ffmpeg` hoặc `ffprobe`, cài [FFmpeg](https://ffmpeg.org/download.html), thêm thư mục `bin` vào PATH và mở terminal mới.
 
-Trong lúc làm, chia sẻ zip export giữa các thành viên qua kênh riêng của nhóm (hoặc commit vào `submission/` khi đã
-xong lần export đó).
+Bản đã chạy thử trên Windows là [CVAT Community v2.75.0](https://github.com/cvat-ai/cvat/releases/tag/v2.75.0).
+Chạy CVAT trên máy của bạn rồi mở `http://localhost:8080`. Đăng nhập, vào **Settings → Security** và tạo
+[Personal Access Token có quyền ghi](https://docs.cvat.ai/docs/api_sdk/access_tokens/#how-to-create-a-personal-access-token)
+để tạo task. Sao chép giá trị token khi CVAT hiển thị.
+Phiên tải Docker image đầu tiên có thể mất 15–30 phút.
 
-Mỗi thành viên, trên máy mình:
+### Windows PowerShell
+
+Mở PowerShell ở gốc fork đã clone. Đặt gói đề tại đây và thay `gXX` trong lệnh bằng mã được cấp. Ví dụ dưới đây dùng Python 3.11.
+
+```powershell
+py -3.11 -m venv .venv
+$env:Path = "$((Resolve-Path '.venv\Scripts').Path);$env:Path"
+python -m pip install -r requirements.txt
+if (-not (Test-Path -LiteralPath '.env')) {
+    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+}
+Expand-Archive -LiteralPath 'day21-gXX-package.zip' -DestinationPath '.'
+```
+
+Dòng cập nhật PATH chỉ có hiệu lực trong cửa sổ PowerShell hiện tại. Khi mở cửa sổ mới, chạy lại dòng đó từ gốc repo.
+Giải nén một lần trước khi làm bài.
+
+### macOS hoặc Linux
+
+Mở terminal ở gốc fork đã clone, đặt gói đề tại đây và thay `gXX` bằng mã được cấp.
 
 ```bash
-# CVAT 2.75.1 chạy cục bộ (Docker Compose, http://localhost:8080), tạo một tài khoản cho mình
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .env.example .env                                      # CVAT_HOST=http://localhost:8080 + CVAT_TOKEN (hoặc user/password)
-unzip day21-gXX-package.zip                               # ở gốc repo
-python -m dms_lab preflight --config config/lab.yaml
-python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
-python -m pytest -q
+test -f .env || cp .env.example .env
+python -m zipfile -e day21-gXX-package.zip .
 ```
+
+### Kiểm trước khi tạo task
+
+Mở `.env`, giữ `CVAT_HOST=http://localhost:8080` nếu CVAT chạy ở cổng mặc định và dán giá trị PAT vào
+`CVAT_TOKEN`. Toolkit tự thêm tiền tố xác thực. Nếu dùng tên đăng nhập và mật khẩu của CVAT local, để
+`CVAT_TOKEN` trống và điền `CVAT_USER` cùng `CVAT_PASSWORD`. Giữ `.env` trên máy và kiểm tra đã có
+`data/manifests/clips.csv` dưới gốc repo. Xem [quy tắc dùng dữ liệu và thông tin đăng nhập](RULES.md).
+
+```sh
+python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
+python -m dms_lab preflight --config config/lab.yaml --cvat on
+```
+
+Tiếp tục khi có `0 FAIL` và `[PASS] CVAT auth`. Nếu báo lỗi CVAT, kiểm tra trang `localhost:8080`, token và `.env`
+trước khi chạy lại. Lệnh `prepare` kiểm gói đã giải nén và tạo thông tin kiểm tra video trên máy.
 
 Tạo task cho phần việc của bạn (mục 3). Luôn chạy dry-run trước, đọc danh sách task, rồi mới `--apply`:
 
@@ -64,6 +121,8 @@ python -m dms_lab create-tasks --clips c1 --replica 2 --apply   # chỉ người
 Tiền tố `day21-gXX` lấy từ mã clip trong gói. Chạy lại không tạo trùng. ID task được ghi vào
 `data/manifests/tasks.json` trên máy bạn. Một người làm nhiều phần trên cùng máy thì chạy `create-tasks` nhiều lần,
 các task được gộp vào cùng một `tasks.json`.
+
+Nếu chạy lại gặp HTTP 429 hoặc timeout khi kiểm frame, đợi CVAT xử lý video rồi chạy lại từng lệnh một.
 
 ## 3. Phân vai (luân phiên được, ghi rõ trong README)
 
@@ -80,17 +139,7 @@ các task được gộp vào cùng một `tasks.json`.
 Nhóm 4 người: ba người gán A/B/C, người thứ tư gán bản độc lập; sau khi gán xong, mỗi người nhận thêm một vai
 reviewer, QC hoặc report. Ước tính trên áp dụng khi đã làm E1–E4 ở mục 5.1 (khoảng 15 phút).
 
-Gợi ý lịch (tính từ lúc bắt đầu):
-
-| Thời điểm | Việc |
-|---|---|
-| trước buổi làm | mỗi người cài CVAT cục bộ (Docker, tải image lần đầu có thể mất 15–30 phút) |
-| 0:00–0:15 | `preflight`, `create-tasks`, đọc guideline mục 4, thử E1–E4 trên task của mình |
-| 0:15–1:15 | gán nhãn song song (A, B, C và người gán độc lập) |
-| 1:15–1:35 | export lần 1, `normalize`, `check` |
-| 1:35–2:15 | review từng flag trên CVAT, sửa, Save, export lại, `check` lần 2 |
-| 2:15–2:35 | overlap: `compare --intersect`, phân xử, phiếu QC, quyết định Release/Hold/Rework |
-| 2:35–3:00 | `report.md`, README, gom `submission/`, commit, push, gắn tag `day21-submission` |
+Đi theo [các checkpoint](CHECKPOINTS.md) để tự kiểm trước khi chuyển sang bước tiếp theo.
 
 ## 4. Guideline nhãn (schema lab v1.1)
 
@@ -179,6 +228,9 @@ Mỗi người gán trên CVAT của máy mình. Zip export (annotations-only, k
 zip là tên task (`day21-gXX-state-gXX-c1.zip`, `day21-gXX-landmark-gXX-c1.zip`…), nên gom zip của cả nhóm vào một
 thư mục không bị trùng.
 
+Kiểm tra và [làm sạch thông tin cá nhân trong bản ZIP dùng cho bài](SUBMISSION.md#kiểm-zip-trước-khi-chuẩn-hóa)
+trước khi chia sẻ hoặc chạy `normalize`.
+
 ```bash
 # 1. Mỗi annotator (A, B, C), gán xong lần 1, trên máy mình:
 python -m dms_lab export --out exports/before            # zip các task của mình (hoặc UI: CVAT for video 1.1 / CVAT for images 1.1, tắt "Save images")
@@ -189,10 +241,17 @@ python -m dms_lab check --input work/before --out reports/before
 # 2. Data engineer: chép 6 zip của A, B, C vào exports/before/ trên máy mình (cần gói nhóm đã giải nén), rồi
 python -m dms_lab normalize --input exports/before --out work/before   # không được còn NOTE "not in these exports"
 python -m dms_lab check --input work/before --out reports/before
+```
 
-# 3. Reviewer đọc reports/before/report.html (bản gộp), ghi quyết định vào qc/review_log.csv
-mkdir -p qc && cp reports/before/issues.csv qc/review_log.csv   # rồi điền status, reviewer, decision, evidence_ref
+3. Reviewer mở `reports/before/report.html`, tạo thư mục `qc/` và sao chép `reports/before/issues.csv` thành
+`qc/review_log.csv`. Điền quyết định review trước khi sửa nhãn. Trên PowerShell, tạo bản đầu bằng hai lệnh sau.
 
+```powershell
+New-Item -ItemType Directory -Force -Path 'qc' | Out-Null
+Copy-Item -LiteralPath 'reports/before/issues.csv' -Destination 'qc/review_log.csv'
+```
+
+```bash
 # 4. Annotator sở hữu clip (cột clip_id) sửa trên CVAT của mình, Save, export vào thư mục MỚI, gửi lại
 python -m dms_lab export --out exports/after
 #    data engineer gom 6 zip mới vào exports/after/ rồi
@@ -269,40 +328,8 @@ Sau khi làm xong E6, xoá lỗi đã gieo (hoặc làm trên bản sao) trướ
 
 ## 6. Nộp bài
 
-Gom bài vào `submission/` từ các thư mục đã chạy ở mục 5, commit lên repo public của nhóm, gắn tag, rồi gửi link repo
-cho lab coach qua kênh lớp. Lab coach chấm đúng commit của tag `day21-submission`; commit sau hạn không được tính.
-
-```bash
-mkdir -p submission/qc && mkdir -p submission/manifest && cp data/manifests/clips.csv data/manifests/frame_map.csv submission/manifest/
-mkdir -p submission/exports && cp -R exports/before exports/after exports/overlap submission/exports/
-cp -R work/after submission/normalized
-cp -R reports/before submission/qc/before && cp -R reports/after submission/qc/after
-cp qc/review_log.csv qc/agreement.json qc/qc_form.csv qc/qc_summary.json submission/qc/
-# submission/README.md và submission/report.md: nhóm tự viết (nội dung ở cây thư mục dưới)
-git status --short                     # chỉ thấy submission/ (và code bonus nếu có); không có data/, ảnh, video, .env
-git add submission && git commit -m "Day 21 submission" && git push
-git tag day21-submission && git push origin day21-submission     # nộp lại trước hạn: git tag -f ... && git push -f origin day21-submission
-```
-
-```text
-submission/
-  README.md            # cách chạy lại (lệnh thật), phiên bản CVAT/dms_lab/guideline, bảng phân vai + đóng góp
-  manifest/            # clips.csv, frame_map.csv của gói nhóm (task ID mỗi máy một khác: không cần nộp)
-  exports/before/      # 6 zip annotations-only lần 1 của cả nhóm (3 state + 3 landmark)
-  exports/after/       # zip sau khi sửa
-  exports/overlap/     # zip task -r2
-  normalized/          # nội dung work/after (states, landmarks, faces, events, unknown, normalization_report.json)
-  qc/before/ qc/after/ # issues.csv, summary.json, report.html
-  qc/review_log.csv    # cột như issues.csv; status + decision + evidence_ref cho từng flag đã xem (≥ 3)
-  qc/agreement.json    # compare --intersect giữa 2 annotator
-  qc/qc_form.csv       # phiếu QC 3 (A1–A8, B1–B7)
-  qc/qc_summary.json   # quyết định before/after + lý do + mẫu số từng tầng
-  report.md            # 1–2 trang: ca khó, số liệu trước/sau, phân xử, hạn chế
-  bonus/               # tùy chọn: code + test + kết quả
-```
-
-Không commit video/ảnh hay token: repo là public. Grader bỏ qua file media và từ chối symlink. `normalized/` phải sinh ra đúng từ
-`exports/after` (giảng viên chạy lại để đối chiếu).
+Làm theo [SUBMISSION.md](SUBMISSION.md) để gom bài, kiểm nội dung cần commit và nộp link fork public có tag
+`day21-submission` qua LMS. Hạn nộp là **23:59 ngày làm lab, giờ Việt Nam**.
 
 ## 7. Rubric (100 điểm + bonus tối đa 20)
 
@@ -312,7 +339,7 @@ Không commit video/ảnh hay token: repo là public. Grader bỏ qua file media
 | Landmark | 30 | topology/ID/group 10, visibility 10 (ảnh tổng hợp), vị trí và xử lý ca khó 10 (trong đó ảnh thật LaPa 2) |
 | State và event | 25 | state đúng 10, interval/threshold/unknown 10, đối chiếu export 5 |
 | QC | 25 | độc lập + phân xử 8, chỉ số/mẫu số trước/sau 8, review/fix có bằng chứng 9 |
-| Báo cáo và tái lập | 10 | cách chạy 4, phân tích hạn chế 4, đóng góp 2 |
+| Báo cáo và tái lập | 10 | lệnh chạy lại 2, số phiên bản 2, phân tích hạn chế 4, bảng đóng góp 2. Xem [mẫu README bài nộp](SUBMISSION.md#readme-bài-nộp). |
 | Bonus công cụ | +10 | PoC chạy được, rule/use case có bằng chứng, không tự sửa nhãn |
 | Bonus thực nghiệm | +10 | test có cả valid/invalid, đối chứng, precision/recall hoặc thời gian review, phân tích FP/FN |
 

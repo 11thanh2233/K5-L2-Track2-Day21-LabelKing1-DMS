@@ -5,7 +5,10 @@ khuôn mặt, kiểm tra chất lượng trước khi release).
 
 | Tài liệu | Dành cho |
 |---|---|
-| [STUDENT_LAB.md](STUDENT_LAB.md) | đề bài nhóm, guideline nhãn, quy trình, nộp bài, rubric, bonus |
+| [STUDENT_LAB.md](STUDENT_LAB.md) | Bước 0, setup Windows/macOS/Linux, guideline nhãn, quy trình và rubric |
+| [CHECKPOINTS.md](CHECKPOINTS.md) | Các mốc làm bài và cách tự kiểm |
+| [RULES.md](RULES.md) | Quy tắc làm nhóm, dữ liệu và gán nhãn |
+| [SUBMISSION.md](SUBMISSION.md) | Tên repo, tệp cần nộp, tag và hạn nộp |
 | [INSTRUCTOR_RUNBOOK.md](INSTRUCTOR_RUNBOOK.md) → [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md) | kịch bản demo 60 phút, lệnh, câu hỏi + đáp án |
 | [demo/QUICK_REFERENCE.md](demo/QUICK_REFERENCE.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | cue card, checklist trước giờ dạy |
 | [demo/REAL_MEDIA_RUNBOOK.md](demo/REAL_MEDIA_RUNBOOK.md) | demo trên dữ liệu thật (plan v1.2): acquire, inspect, prepare, pre-label, review, verify-real R01–R09 |
@@ -15,8 +18,8 @@ khuôn mặt, kiểm tra chất lượng trước khi release).
 | [BLOCKERS.md](BLOCKERS.md) | những gì chưa thể nghiệm thu và vì sao |
 | [TEST_RESULTS.md](TEST_RESULTS.md) | kết quả test/rehearsal đã chạy thật |
 
-Repo gốc: https://github.com/VinUni-AI20k/K5-Track2-Day21-DMS. Mỗi nhóm fork thành repo public của nhóm và nộp bài
-bằng repo đó (STUDENT_LAB.md mục 2, 6).
+Mỗi nhóm [fork repo gốc và clone](STUDENT_LAB.md#bước-0--fork-và-clone-repo), đặt tên theo [quy ước Day 21](SUBMISSION.md#tên-repo)
+và nộp link fork public có tag `day21-submission` qua LMS trước [hạn nộp](SUBMISSION.md#hạn-và-kênh-nộp).
 
 Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và chấm tự động nằm ở repo riêng **day21-dms-lab-coach**
 (không phát cho học viên).
@@ -25,7 +28,7 @@ Lời giải mẫu, gold của các nhóm, sinh đề theo seed bí mật và ch
 
 | Bạn là | Đọc | Việc đầu tiên |
 |---|---|---|
-| Học viên | [STUDENT_LAB.md](STUDENT_LAB.md) | fork repo này thành repo **public** của nhóm (nộp bài bằng repo đó), cài CVAT trên máy mình, nhận `day21-gXX-package.zip`, giải nén ở gốc repo, làm theo mục 2–6 |
+| Học viên | [Bước 0](STUDENT_LAB.md#bước-0--fork-và-clone-repo) | Fork, clone về máy, chạy CVAT cục bộ và giải nén gói đề do Coach phát |
 | Giảng viên (demo) | [demo/INSTRUCTOR_RUNBOOK.md](demo/INSTRUCTOR_RUNBOOK.md), [demo/PREFLIGHT_CHECKLIST.md](demo/PREFLIGHT_CHECKLIST.md) | clone repo này vào `day21-dms-lab/` và repo coach (private) vào `day21-dms-lab-coach/` cạnh nhau, `python -m coach.demo_build` (render media demo), rồi `demo preflight` / `provision` |
 | Giảng viên (dữ liệu thật) | [demo/REAL_MEDIA_RUNBOOK.md](demo/REAL_MEDIA_RUNBOOK.md), [demo/REAL_CLASS_SCRIPT.md](demo/REAL_CLASS_SCRIPT.md) | root private `../instructor_private/demo`, `demo verify-real` |
 | Lab coach | README của repo **day21-dms-lab-coach** | phát gói nhóm có sẵn, chấm bài |
@@ -39,54 +42,17 @@ xác tuyệt đối và được phép phân phối. Mỗi nhóm có thêm 3 ả
 Repo không chứa và không tự tải dữ liệu khuôn mặt thật. Manifest `clips.csv` bắt buộc có `license_id` và
 `permission_ref`; thiếu quyền → `NO_PERMISSION` (blocker). Không commit `.env`, phiếu đồng ý hay tên thật.
 
-## Môi trường đã kiểm thử
+## Cài đặt và kiểm tra
 
-| Thành phần | Phiên bản |
-|---|---|
-| macOS 26 (Darwin 25.5), Apple Silicon | |
-| Python | 3.12.13 (conda) và venv mới từ `requirements.txt` |
-| FFmpeg / ffprobe | Homebrew (cần cho `prepare`, không cần cho `normalize/check`) |
-| CVAT Community | **2.75.1** (Docker Compose, localhost:8080) |
-| Chrome | dùng cho `scripts/ui_smoke_qc01.py` và `scripts/ui_show_check.py` (tuỳ chọn, Playwright 1.65) |
-
-Không cần GPU, Node hay Nuclio. Windows/Linux: code chỉ dùng `pathlib` và Python thuần, nhưng **chưa chạy thử** trên hai hệ
-này (ghi trong BLOCKERS).
-
-## Cài đặt nhanh
-
-```bash
-python -m venv .venv
-source .venv/bin/activate                 # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-cp .env.example .env                      # CVAT_HOST, CVAT_TOKEN (hoặc CVAT_USER/CVAT_PASSWORD cho sandbox)
-python -m dms_lab preflight --config config/lab.yaml
-python -m pytest -q
-```
-
-Luồng của học viên (slide 63). Mỗi thành viên chạy CVAT trên máy mình và tự tạo task cho phần việc của mình. Gói nhóm
-không chứa task ID:
-
-```bash
-unzip day21-gXX-package.zip                # tạo data/manifests, data/prepared, data/README_day21-gXX.md (data/ bị .gitignore)
-python -m dms_lab preflight --config config/lab.yaml
-python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21   # chỉ kiểm, không tải gì
-python -m dms_lab create-tasks --clips c1             # dry-run: xem task sẽ tạo (annotator A; B dùng c2, C dùng c3)
-python -m dms_lab create-tasks --clips c1 --apply     # tạo state task c1 + landmark task (ảnh của c1 + ảnh thật c1r)
-# Trên CVAT của bạn: annotate, Save
-python -m dms_lab export --out exports/before            # annotations-only các task trong data/manifests/tasks.json
-python -m dms_lab normalize --input exports/before --out work/before
-python -m dms_lab check --input work/before --out reports/before
-```
-
-Người gán độc lập dùng `create-tasks --clips c1 --replica 2 --apply` và `export --replica 2`. Data engineer gom zip export
-của cả nhóm vào một thư mục rồi chạy `normalize`/`check` trên bản gộp (STUDENT_LAB.md mục 5). Mọi lệnh ghi lên CVAT
-dry-run mặc định, chỉ chạm tiền tố `day21-*`.
+Làm theo [hướng dẫn setup](STUDENT_LAB.md#2-bạn-nhận-được-gì). Mỗi thành viên chạy CVAT trên máy mình và tạo task cho
+phần việc được giao. Trước khi tạo task, chạy `python -m dms_lab preflight --cvat on` và kiểm tra có `0 FAIL`.
+Xem [kết quả thử nghiệm](TEST_RESULTS.md) để biết môi trường đã kiểm.
 
 ## CLI
 
 | Lệnh | Việc | Ghi |
 |---|---|---|
-| `preflight` | Python, deps, ffmpeg, schema, label JSON đồng bộ YAML, CFR30/step 1, manifest, media, CVAT | chỉ đọc; exit 0 = pass |
+| `preflight` | Python, thư viện, FFmpeg, schema, dữ liệu và CVAT | chỉ đọc. Dùng `--cvat on` để lỗi kết nối hoặc tài khoản CVAT trả mã lỗi. |
 | `labels` | sinh `config/cvat_*_labels.json` từ YAML | không hard-code ID server |
 | `prepare` | kiểm hash/CFR của media trong gói nhóm, trích anchor, ghi `frame_map.csv` | idempotent, không ghi đè raw, không tải mạng |
 | `create-tasks` | tạo/dùng lại project + task tiền tố `day21-demo`/`day21-gXX`; `--clips c1` = task của một thành viên (state + landmark của clip đó), `--replica 2` = bản overlap | dry-run mặc định; `--apply`; không trùng, không xoá; chạy nhiều lần trên cùng CVAT thì gộp vào `tasks.json` |
@@ -135,10 +101,14 @@ examples/      output mẫu thật của demo offline
 * Lệnh ghi lên CVAT (`create-tasks`, `demo provision`, `demo reset`) đều dry-run mặc định, chỉ chạm tên `day21-*`;
   `demo reset` sao lưu trạng thái hiện tại vào `demo/backups/` trước khi ghi và kiểm lại sau khi ghi.
 * Token đọc từ env/.env, không ghi log. Báo cáo không chứa ảnh.
-* `data/`, `exports/`, `work/`, `reports/`, `qc/`, `submission/` nằm trong `.gitignore`: gói nhóm có ảnh LaPa (không được phát
-  lại). Repo của nhóm là public để lab coach chấm: chỉ commit `submission/` (nhãn dạng text, không ảnh; xem STUDENT_LAB.md mục 2, 6).
+* `data/`, `exports/`, `work/`, `reports/` và `qc/` là thư mục làm việc đã được Git bỏ qua. Đưa nhãn và báo cáo
+  cần chấm vào `submission/` theo [hướng dẫn nộp](SUBMISSION.md). Ảnh, video, gói đề và thông tin đăng nhập ở lại trên máy.
 
 ## Giới hạn
 
 Schema v1.1 là đề xuất cần giảng viên duyệt; media tổng hợp không đại diện cho NIR/khuôn mặt thật; checker chỉ báo flag,
 không đo accuracy (`accuracy: not_evaluated`). Chi tiết: [BLOCKERS.md](BLOCKERS.md).
+
+## Góp ý bài lab (30 giây)
+
+Chọn **L3 · Day21** và **Track 2**. Ghi chỗ chưa rõ hoặc đề xuất cải thiện. [Mở form góp ý](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform)
