@@ -4,7 +4,7 @@
 
 | Thành phần | Phiên bản |
 |---|---|
-| CVAT | Community **2.74.1** (chạy local, `http://localhost:8080`; preflight cảnh báo bản đã thử là 2.75 — không gây lỗi) |
+| CVAT | Community **2.74.1** |
 | Toolkit | `dms_lab` **1.1.0** (repo này) |
 | Guideline | **dms-lab-v1.1** (`config/taxonomy.v1.1.yaml`, skeleton `bai3-v1+lab-v1.1`) |
 | Python / FFmpeg | 3.11.13 / 9.0.2 |
@@ -14,9 +14,9 @@
 
 | Thành viên | Vai trò | Đóng góp |
 |---|---|---|
-| VoDuyThanh (nhóm trưởng) | Annotator A, Report | Gán c1 (task `day21-g01-state-g01-c1`, `day21-g01-landmark-g01-c1`: 3 ảnh tổng hợp + ảnh thật c1r). Sửa các lỗi c1 do check bắt (mắt lệch 140–147, yawn 29 frame). Viết `report.md`, README, gom `submission/`, gắn tag. |
-| BuiAnhDung | Annotator B, Annotator độc lập, Data engineer / QC | Gán c2 (state + landmark, gồm c2r). Gán độc lập c1 (`-c1-r2`: video + 3 ảnh tổng hợp) trước khi xem bản của A. Gom ZIP, làm sạch `<owner>`, chạy `normalize`, `check`, `compare --intersect`, viết `qc_input_*.yaml` và chạy `qc`. |
-| NguyenMinhHieu | Annotator C, Reviewer / Adjudicator | Gán c3 (state + landmark, gồm c3r). Xem 23 flag lượt 1 trên CVAT, ghi `qc/review_log.csv`, phân xử bất đồng c1 vs c1-r2, điền `qc/qc_form.csv`. |
+| Võ Duy Thành (nhóm trưởng) (2A202603211) | Annotator A, Report | Gán c1 (task `day21-g01-state-g01-c1`, `day21-g01-landmark-g01-c1`: 3 ảnh tổng hợp + ảnh thật c1r). Sửa các lỗi c1 do check bắt (mắt lệch 140–147, yawn 29 frame). Viết `report.md`, README, gom `submission/`, gắn tag. |
+| Bùi Anh Dũng (2A202603033) | Annotator B, Annotator độc lập, Data engineer / QC | Gán c2 (state + landmark, gồm c2r). Gán độc lập c1 (`-c1-r2`: video + 3 ảnh tổng hợp) trước khi xem bản của A. Gom ZIP, làm sạch `<owner>`, chạy `normalize`, `check`, `compare --intersect`, viết `qc_input_*.yaml` và chạy `qc`. |
+| Nguyễn Minh Hiếu (2A202603169) | Annotator C, Reviewer / Adjudicator | Gán c3 (state + landmark, gồm c3r). Xem 23 flag lượt 1 trên CVAT, ghi `qc/review_log.csv`, phân xử bất đồng c1 vs c1-r2, điền `qc/qc_form.csv`. |
 
 ## Lệnh chạy lại
 
@@ -75,4 +75,4 @@ minh pipeline trên fixture tổng hợp, không phải kết quả live).
 | `qc/qc_form.csv` | phiếu QC A1–A8, B1–B7 cho từng clip |
 | `report.md` | ca khó, số liệu, phân xử, hạn chế |
 
-Không có ảnh, video, gói đề hay `.env` trong bài nộp. Không làm bonus.
+Không có ảnh, video, gói đề hay `.env` trong bài nộp.
