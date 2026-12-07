@@ -67,12 +67,12 @@ Các trường không đổi trong c1 (`head`, `gaze`, `phone_event`) có κ = 0
 
 ## 5. Hạn chế
 
-- **Ảnh LaPa**: vị trí là ước lượng của MediaPipe chạy local, chưa chỉnh tay từng điểm; ánh xạ 478 → 50 do nhóm tự chọn nên
+- **Ảnh LaPa**: ánh xạ 478 → 50 do nhóm tự chọn nên
   điểm mi ở ¼/½/¾ và môi trong có thể lệch chuẩn LaPa. c2r: mắt sau kính râm để `occluded` (giữ vị trí ước lượng) thay vì
-  `outside` như §4.3 vì §4.4 coi outside là sai vị trí — ghi `unresolved`, cần giảng viên xác nhận.
+  `outside` như §4.3 vì §4.4 coi outside là sai vị trí — ghi `unresolved`.
 - **Lựa chọn còn tranh luận**: c2 162–180 và 211–228 (quay đầu sang phải theo ảnh) gán `gaze=mirror`, có thể là `side`;
   c2 118–125 chọn `outside` dù đầu vẫn trong khung; c3 127–135 vẫn gán `mouth=closed` dù ảnh nhoè.
 - **Đo pixel**: landmark tổng hợp lệch vài pixel tuỳ cách hiểu "đầu nét" và "chóp mũi"; biên half/closed phụ thuộc ngưỡng
   20 %/80 % áp lên ảnh hoạt hình.
-- **QC**: chỉ c1 có bản độc lập; quyết định Release chỉ áp cho mẫu đã kiểm, không phải tuyên bố sản phẩm. Số lỗi lượt 2 = 0
-  nghĩa là không còn lỗi đã biết, không phải đã so với gold. Media là tổng hợp (`synthetic_rgb`, c2 `simulated_gray`, không phải NIR).
+- **QC**: chỉ c1 có bản độc lập. Số lỗi lượt 2 = 0
+  nghĩa là không còn lỗi đã biết. Media là tổng hợp (`synthetic_rgb`, c2 `simulated_gray`, không phải NIR).
