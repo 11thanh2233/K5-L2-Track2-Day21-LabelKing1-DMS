@@ -1,0 +1,55 @@
+layer,item_id,clip_id,sample_id,result,issue_id,evidence,reviewer,reviewed_at,version
+A,A1,g01-c1,,pass,,140-147 eye aggregate đã sửa (EYE_AGGREGATE_MISMATCH-4a024fd66c),NguyenMinhHieu,2026-12-07,68483fe04394
+A,A2,g01-c1,,pass,,open/half/closed theo tỉ lệ mi che khe mắt từng frame (<20% / 20-80% / ≥80%),NguyenMinhHieu,2026-12-07,68483fe04394
+A,A3,g01-c1,,pass,,không có kính/khẩu trang,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A4,g01-c1,,pass,,modality synthetic_rgb ghi đúng,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A5,g01-c1,,pass,EYE_AGGREGATE_MISMATCH-4a024fd66c,asymmetric 140-147 và partial_event 468-479 có can_review,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c1,,pass,,"1 face + 7 cụm cùng group, đủ 50 ID",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c1,,pass,,"điểm nằm trên nét vẽ, mi trùng nhau khi nhắm",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c1,,pass,,"driver_id drv-g01, permission perm-synth-0001",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B1,g01-c1,,pass,,event trong 0..479 và trên frame visible,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B2,g01-c1,,pass,EVENT_DURATION-8fa30daade,yawn 331-359 (29f) đổi false; eyes_closed 18-33 và 278-293 đủ 16f,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B3,g01-c1,,pass,,"true ở start, false ở end+1",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B4,g01-c1,,pass,,không thiếu/thừa event so với bằng chứng,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B5,g01-c1,,pass,,không chồng event cùng loại; đã Save,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B6,g01-c1,,pass,EVENT_DURATION-af1e991e14,468-479 chạm biên: true + partial_event → pending,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B7,g01-c1,,pass,,events.csv sinh từ exports/after,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c1r,,pass,,"1 face + 7 cụm cùng group, đủ 50 ID",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c1r,,pass,,"vị trí từ ước lượng local, đã soát thứ tự trái/phải theo ảnh",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c1r,,pass,,"LaPa, permission lapa-licence-teaching, chỉ dùng trong lab",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A1,g01-c2,,pass,UNKNOWN_NO_REASON-47eee6f307,118-125 chuyển sang outside,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A2,g01-c2,,pass,,open/half/closed theo tỉ lệ mi che khe mắt từng frame (<20% / 20-80% / ≥80%),NguyenMinhHieu,2026-12-07,68483fe04394
+A,A3,g01-c2,,pass,,không có kính/khẩu trang,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A4,g01-c2,,pass,,"modality=simulated_gray ghi đúng trong clips.csv, không gọi là NIR",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A5,g01-c2,,pass,,review_reason/can_review khớp,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c2,,pass,,"1 face + 7 cụm cùng group, đủ 50 ID",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c2,,pass,,"điểm nằm trên nét vẽ, mi trùng nhau khi nhắm",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c2,,pass,,"driver_id drv-g01, permission perm-synth-0001",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B1,g01-c2,,pass,,event trong 0..479 và trên frame visible,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B2,g01-c2,,pass,EVENT_DURATION-356c578ac4,phone 267-295 (29f) đổi false,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B3,g01-c2,,pass,,"true ở start, false ở end+1",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B4,g01-c2,,pass,,không thiếu/thừa event so với bằng chứng,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B5,g01-c2,,pass,,không chồng event cùng loại; đã Save,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B6,g01-c2,,pass,,outside 118-125 không nối event,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B7,g01-c2,,pass,,events.csv sinh từ exports/after,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c2r,,n/a,VISIBILITY_MIN-b4e10728cc,"mắt sau kính râm để occluded, chờ xác nhận guideline (unresolved)",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c2r,,pass,,"vị trí từ ước lượng local, đã soát thứ tự trái/phải theo ảnh",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c2r,,pass,,"LaPa, permission lapa-licence-teaching, chỉ dùng trong lab",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A1,g01-c3,,pass,,"enum hợp lệ, một track/driver",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A2,g01-c3,,pass,,open/half/closed theo tỉ lệ mi che khe mắt từng frame (<20% / 20-80% / ≥80%),NguyenMinhHieu,2026-12-07,68483fe04394
+A,A3,g01-c3,,pass,,"khẩu trang 70-99, 349-381: mouth occluded + yawn unknown; kính râm 217-246: eye occluded + eyes_closed unknown",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A4,g01-c3,,pass,,modality synthetic_rgb ghi đúng,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A5,g01-c3,,pass,REVIEW_FLAG-0c1765e7f3,can_review bật cho 70-99,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c3,,pass,OUTSIDE_REASON-30e1423135,f00217 thêm visibility_reason=sunglasses,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c3,,pass,,"điểm nằm trên nét vẽ, mi trùng nhau khi nhắm",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c3,,pass,,"driver_id drv-g01, permission perm-synth-0001",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B1,g01-c3,,pass,,event trong 0..479 và trên frame visible,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B2,g01-c3,,pass,EVENT_DURATION-61211d4d34,eyes_closed 15-29 (15f) đổi false; yawn 282-311 = 30f true,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B3,g01-c3,,pass,,"true ở start, false ở end+1",NguyenMinhHieu,2026-12-07,68483fe04394
+B,B4,g01-c3,,pass,,không thiếu/thừa event so với bằng chứng,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B5,g01-c3,,pass,,không chồng event cùng loại; đã Save,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B6,g01-c3,,pass,,blur 127-135: eye/gaze unknown + review_reason=blur,NguyenMinhHieu,2026-12-07,68483fe04394
+B,B7,g01-c3,,pass,,events.csv sinh từ exports/after,NguyenMinhHieu,2026-12-07,68483fe04394
+A,A6,g01-c3r,,pass,,"1 face + 7 cụm cùng group, đủ 50 ID",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A7,g01-c3r,,pass,,"vị trí từ ước lượng local, đã soát thứ tự trái/phải theo ảnh",NguyenMinhHieu,2026-12-07,68483fe04394
+A,A8,g01-c3r,,pass,,"LaPa, permission lapa-licence-teaching, chỉ dùng trong lab",NguyenMinhHieu,2026-12-07,68483fe04394
