@@ -1,0 +1,8 @@
+# Lượt 2 (exports/after) sau khi sửa trên CVAT; cùng mẫu số theo tầng, event tính trên events.csv mới.
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 0}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 0}
+  - {name: B_events, sample_n: 4, confirmed_errors: 0, critical_unresolved: 0}   # 468-479 c1 là pending (chạm biên), không tính positive
+permission_ok: true
+reference_ok: true        # đã phân xử c1 vs c1-r2 (report.md mục 4)
+review_complete: true

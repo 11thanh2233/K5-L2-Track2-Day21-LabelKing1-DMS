@@ -1,0 +1,9 @@
+# Lượt 1 (exports/before): toàn bộ 3 clip x 480 frame, 12 ảnh x 50 điểm, 7 event trong events.csv.
+# confirmed_errors = lỗi đã xác nhận khi review (xem qc/review_log.csv), không phải số flag.
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 46}     # c1 140-147 eye sai (8) + c2 118-125 chưa outside (8) + c3 70-99 can_review=false (30)
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 16}   # c3_f00217: 16 điểm outside thiếu visibility_reason
+  - {name: B_events, sample_n: 7, confirmed_errors: 3, critical_unresolved: 0}  # yawn c1 29f, phone c2 29f, eyes_closed c3 15f
+permission_ok: true
+reference_ok: false       # chưa phân xử bất đồng c1 vs c1-r2
+review_complete: false
